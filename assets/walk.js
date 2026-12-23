@@ -82,7 +82,15 @@
   const hideLeaves = () => Object.values(leaves).forEach((l) => { l.holder.style.visibility = "hidden" })
 
   let last = -1, now = 0, label = -1
-  const pan = { k: -1, p: 0, at: 0 } // the turn beside the visitor, how far it is, and the time of its last frame
+  const pan = { k: -1, p: 0, at: 0 }, melt = { p: 0, at: 0 } // the turn beside the visitor and the change of pictures on the way in: how far, and the time of the last frame
+  const run = (it, goal, ms) => { // the scroll only starts it, then it runs by itself: nobody can stop half way
+    if (it.p !== goal) {
+      const time = performance.now(), step = (time - (it.at || time - 16)) / ms
+      it.p = goal ? Math.min(1, it.p + step) : Math.max(0, it.p - step); it.at = it.p === goal ? 0 : time
+      requestAnimationFrame(() => paint(true))
+    }
+    return it.p
+  }
   function paint(force) {
     const y = clamp(-walk.getBoundingClientRect().top / H, 0, calm.matches ? 99 : total)
     if (!force && y === last) return
@@ -98,15 +106,12 @@
     let t, near, talk = -1, a = i, b = i, q = 0, out = +(i === 0) // out: still outside, where a wide screen shows no plan
     const k = calm.matches || !["hold", "turn"].includes(seg.kind) ? -1 : ways[i] === "turn" ? i : ways[i - 1] === "turn" ? i - 1 : -1
     if (k >= 0) { // the turn starts half way through its stretch and then runs by itself
-      const goal = seg.kind === "turn" ? +(u >= 0.5) : i - k, time = performance.now()
+      const goal = seg.kind === "turn" ? +(u >= 0.5) : i - k
       if (k !== pan.k) { pan.k = k; pan.p = goal; pan.at = 0 }
-      if (pan.p !== goal) {
-        const step = (time - (pan.at || time - 16)) / TURN
-        pan.p = goal ? Math.min(1, pan.p + step) : Math.max(0, pan.p - step); pan.at = pan.p === goal ? 0 : time
-        requestAnimationFrame(() => paint(true))
-      }
+      run(pan, goal, TURN)
       i = a = b = k + (pan.p === 1); if (pan.p > 0 && pan.p < 1) { i = a = k; b = k + 1; q = rush(pan.p) }
     } else pan.k = -1
+    if (seg.kind !== "dolly") { melt.p = +(i > 0); melt.at = 0 }
 
     if (b === a && (k >= 0 || seg.kind === "hold")) { show([i]); still(i); t = temps[i]; near = talk = i }
     if (b > a) { // the head turns right: the old wall leaves to the left, the new one follows it round the corner
@@ -119,7 +124,7 @@
     if (seg.kind === "dolly") { // from the pool, through the window, to door one
       const from = box(g.pool), to = box(one[name]), pane = box(g.pane), K = to.h / from.h, F = 1.25 * Math.max(W / pane.w, H / pane.h), v = soft(Math.min(1, u / 0.92))
       const p = 1 / (1 - v * (1 - 1 / K)), m = (p - 1) / (K - 1), cx = mix(from.x, to.x, m), cy = mix(from.y, to.y, m)
-      show([0, 1], { 1: soft(part(u, 0.84, 0.89)) }); inner.style.visibility = "visible" // one picture all the way; the change comes when both show the same view
+      show([0, 1], { 1: soft(run(melt, +(u >= 0.865), 180)) }); inner.style.visibility = "visible" // one picture all the way; the change comes when both show the same view
       const used = soft(part(u, 0.42, 0.84)); inner.style.filter = `brightness(${(1 + 0.2 * used).toFixed(3)}) saturate(${(1 - 0.32 * used).toFixed(3)})` // the eye gets used to the light inside
       put(clips[0], 0, 0, 1); put(clips[1], 0, 0, 1)
       about(cams[0], from.x, from.y, cx, cy, p)

@@ -19,6 +19,7 @@ DRAW = [  # file, title, what to know, wide on the page
     ("floor-plans/exhaust.png", ("Air in and out", "ทางลมเข้าและออก"), ("Where fresh air enters by the heater and leaves the room.", "ตำแหน่งที่อากาศเข้าใกล้เตาและออกจากห้อง")),
     ("floor-plans/steam-room-1.jpg", ("Steam room study", "แบบศึกษาห้องสตีม"), ("A separate study, not part of the suite.", "แบบศึกษาแยกต่างหาก ไม่ใช่ส่วนหนึ่งของห้องซาวน่านี้")),
 ]
+VIEW = {"drawings/section-AA-draft.svg": "#svgView(viewBox(0,0,870,500))"}  # its notes on the wall stand outside the sheet; the file itself stays as it is
 PDF = [
     ("drawings/sauna-v4.pdf", ("Room planner study v4: plans, areas and shopping list", "แบบศึกษา Room Planner v4: ผัง พื้นที่ และรายการซื้อ")),
     ("drawings/steam-room.pdf", ("Steam room study, full report", "แบบศึกษาห้องสตีม รายงานฉบับเต็ม")),
@@ -110,7 +111,7 @@ def page(L, head):
     figs = []
     for f, name, note in DRAW:
         w, h = dims(f)
-        figs.append(f'<figure><button type="button" class="open" data-src="{f}" data-w="{w}" data-h="{h}" data-name="{e(name[i])}"><img src="{f}" width="{w}" height="{h}" alt="{e(name[i])}" loading="lazy" decoding="async"></button><figcaption><strong>{e(name[i])}</strong> {e(note[i])}</figcaption></figure>')
+        figs.append(f'<figure><button type="button" class="open" data-src="{f}{VIEW.get(f, "")}" data-w="{w}" data-h="{h}" data-name="{e(name[i])}"><img src="{f}{VIEW.get(f, "")}" width="{w}" height="{h}" alt="{e(name[i])}" loading="lazy" decoding="async"></button><figcaption><strong>{e(name[i])}</strong> {e(note[i])}</figcaption></figure>')
     o.append(f'<section id="drawings" class="wall"><h2>{t("drawings")}</h2><p class="hint">{t("drawings-p")}</p>{"".join(figs)}</section>')
     o.append(f'<section id="core" class="core"><h2>{t("core")}</h2>{table([e(c) for c in CORE_HEAD[i]], [[e(c) for c in r[i]] for r in CORE], L, "big")}</section>')
     docs = [f for f in ORDER if not i or f.startswith(("schedules", "calculations"))]

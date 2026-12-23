@@ -10,7 +10,7 @@
   const fit = () => { low = Math.min(pane.clientWidth / w, pane.clientHeight / h) * 0.96; s = low; x = y = 0; hold() }
   const zoom = (k, px = pane.clientWidth / 2, py = pane.clientHeight / 2) => { const n = Math.min(low * 14, Math.max(low, s * k)); x = px - (px - x) * n / s; y = py - (py - y) * n / s; s = n; hold() }
   document.querySelectorAll(".open").forEach((b) => b.addEventListener("click", () => {
-    back = b; const scale = b.dataset.src.endsWith(".svg") ? 3 : 1 // vector drawings stay sharp
+    back = b; const scale = b.dataset.src.includes(".svg") ? 3 : 1 // vector drawings stay sharp
     w = b.dataset.w * scale; h = b.dataset.h * scale; img.width = w; img.height = h; img.src = b.dataset.src; img.alt = title.textContent = b.dataset.name; link.href = b.dataset.src
     box.showModal(); fit(); pane.focus()
   }))
