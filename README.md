@@ -53,3 +53,6 @@ levara-sauna/
 - [Material Schedule](03-schedules/material-schedule.md)
 - [Equipment Schedule](03-schedules/equipment-schedule.md)
 
+## Where it is served
+
+https://levara-sauna.tenxor.sh/ (the github.io address forwards there). To publish a change on m128: copy the folder, rename the two PDFs in `drawings/` that have spaces in their names to `sauna-v4.pdf` and `room-full-report.pdf`, change the four links to `sauna%20v4.pdf` in `docs.html` and `docs-th.html`, then run `python3 -B ~/ai/scripts/demo-site/demo_site.py update levara-sauna <copy>`.
