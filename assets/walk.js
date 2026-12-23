@@ -6,7 +6,7 @@
   const stage = walk.querySelector(".stage"), scenes = [...stage.querySelectorAll(".scene")]
   const says = scenes.map((s) => s.querySelector(".say")), clips = scenes.map((s) => s.querySelector(".clip")), cams = scenes.map((s) => s.querySelector(".cam"))
   const facade = stage.querySelector(".facade"), veil = stage.querySelector(".veil.heat"), cut = stage.querySelector(".veil.cut")
-  const head = stage.querySelector(".head"), mini = stage.querySelector(".mini"), me = mini.querySelector(".me"), temp = stage.querySelector(".gauge output")
+  const head = stage.querySelector(".head"), mini = stage.querySelector(".mini"), me = mini.querySelector(".me"), gauge = stage.querySelector(".gauge"), temp = gauge.querySelector("output")
   const next = stage.querySelector(".next"), plan = stage.querySelector(".to-plan")
   const calm = matchMedia("(prefers-reduced-motion: reduce)"), inner = stage.querySelector(".inner")
   const world = document.createElement("div"), glow = stage.querySelector(".glow"); world.className = "world" // holds all pictures, so that one blur can cover a turn
@@ -39,7 +39,7 @@
   const part = (v, a, b) => clamp((v - a) / (b - a))
   const soft = (t) => t * t * (3 - 2 * t)
   const rush = (t) => t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2
-  let W = 1, H = 1, g = wide, name = "wide", leaves = {}
+  let W = 1, H = 1, g = wide, name = "wide", leaves = {}, rise = [0, 0]
 
   // blur in the direction of the turn only, in eight steps
   const defs = document.createElement("div"); defs.style.cssText = "position:absolute;width:0;height:0;overflow:hidden"
@@ -68,6 +68,7 @@
       leaves[i] = { holder, leaf, b }
     }
     const r = box(g.near); Object.assign(inner.querySelector("img").style, { left: r.l + "px", top: r.t + "px", width: r.w + "px", height: r.h + "px" })
+    rise = W > 760 ? [mini.getBoundingClientRect().width + 34, 30 - gauge.offsetTop] : [0, 0]
     smear(); paint(true)
   }
 
@@ -83,7 +84,7 @@
   let last = -1, now = 0, label = -1
   const pan = { k: -1, p: 0, at: 0 } // the turn beside the visitor, how far it is, and the time of its last frame
   function paint(force) {
-    const y = clamp(-walk.getBoundingClientRect().top / innerHeight, 0, calm.matches ? 99 : total)
+    const y = clamp(-walk.getBoundingClientRect().top / H, 0, calm.matches ? 99 : total)
     if (!force && y === last) return
     last = y
     let seg, u, i
@@ -94,7 +95,7 @@
     }
     scenes.forEach((s) => { s.style.transform = "" }); world.style.filter = ""
     facade.style.visibility = inner.style.visibility = "hidden"; hideLeaves()
-    let t, near, talk = -1, a = i, b = i, q = 0
+    let t, near, talk = -1, a = i, b = i, q = 0, out = +(i === 0) // out: still outside, where a wide screen shows no plan
     const k = calm.matches || !["hold", "turn"].includes(seg.kind) ? -1 : ways[i] === "turn" ? i : ways[i - 1] === "turn" ? i - 1 : -1
     if (k >= 0) { // the turn starts half way through its stretch and then runs by itself
       const goal = seg.kind === "turn" ? +(u >= 0.5) : i - k, time = performance.now()
@@ -126,7 +127,7 @@
       const f = 1 / (1 - v * (1 - 1 / F)), n = (f - 1) / (F - 1)
       facade.style.visibility = "visible"; facade.style.opacity = 1 - part(u, 0.86, 0.92)
       about(facade, pane.x, pane.y, mix(pane.x, W / 2, n), mix(pane.y, H / 2, n), f)
-      t = 26; near = u < 0.5 ? 0 : 1; talk = u < 0.05 ? 0 : -1; b = 1; q = soft(u)
+      t = 26; near = u < 0.5 ? 0 : 1; talk = u < 0.05 ? 0 : -1; b = 1; q = soft(u); out = 1 - soft(part(u, 0.05, 0.3))
     }
     if (seg.kind === "door") { // the leaf swings, then the door frame passes on both sides
       const { b: o, leaf, holder } = leaves[i], open = soft(part(u, 0, 0.42)), v = soft(part(u, 0.16, 1))
@@ -150,7 +151,8 @@
     temp.style.color = `rgb(${mix(207, 255, heat) | 0},${mix(230, 148, heat) | 0},${mix(232, 92, heat) | 0})`
     veil.style.opacity = heat * 0.12; glow.style.opacity = part(t, 50, 90)
     stage.air?.(a, b, q, t)
-    head.style.opacity = mini.style.opacity = 1 - quiet
+    head.style.opacity = 1 - quiet; mini.style.opacity = 1 - Math.max(quiet, rise[0] && out)
+    const up = soft(part(t, 62, 90)); gauge.style.transform = `translate3d(${(rise[0] * Math.max(up, out)).toFixed(1)}px,${(rise[1] * up).toFixed(1)}px,0)` // heat rises: the figure leaves the stones free
     head.style.pointerEvents = quiet > 0.6 ? "none" : ""
     say(talk)
     now = near
@@ -163,20 +165,20 @@
     me.setAttribute("transform", `translate(${mix(A[0], B[0], q) * 100} ${(2.95 - mix(A[1], B[1], q)) * 100}) rotate(${mix(A[2], B[2], q)})`)
   }
 
-  // scroll position (in screens) at which picture i stands still
+  // where picture i stands still, in heights of the stage (innerHeight changes when a phone folds its address bar)
   const rest = (i) => calm.matches ? i * 0.6 : (track.find((s) => s.kind === "hold" && s.i === i).from + (i ? HOLD / 2 : 0))
   let ride = 0
   const stop = () => { cancelAnimationFrame(ride); ride = 0 }
   function glide(i) { // starts with the first moving frame, so the picture answers at once
-    const home = () => scrollTo(0, walk.offsetTop + rest(i) * innerHeight)
+    const home = () => scrollTo(0, walk.offsetTop + rest(i) * H)
     if (calm.matches) { home(); return }
     stop()
-    const here = (scrollY - walk.offsetTop) / innerHeight, back = rest(i) < here, seg = track.find((s) => s.kind !== "hold" && s.i === (back ? i : i - 1))
+    const here = (scrollY - walk.offsetTop) / H, back = rest(i) < here, seg = track.find((s) => s.kind !== "hold" && s.i === (back ? i : i - 1))
     if (!seg || seg.kind === "turn") { home(); return } // a turn runs by itself
     const inside = here > seg.from && here < seg.to, a = inside ? here : back ? seg.to : seg.from, b = back ? seg.from : seg.to
     const ms = Math.max(360, PACE[seg.kind] * Math.abs(b - a) / (seg.to - seg.from)), t0 = performance.now()
     const step = (t) => {
-      const v = clamp((t - t0) / ms); scrollTo(0, walk.offsetTop + mix(a, b, v) * innerHeight)
+      const v = clamp((t - t0) / ms); scrollTo(0, walk.offsetTop + mix(a, b, v) * H)
       if (v < 1) ride = requestAnimationFrame(step); else { ride = 0; home() }
     }
     ride = requestAnimationFrame(step)
@@ -185,7 +187,7 @@
   function again() { // back to the first door without running through every room in reverse
     if (calm.matches) { glide(1); return }
     cut.style.opacity = 1
-    setTimeout(() => { scrollTo(0, walk.offsetTop + rest(1) * innerHeight); setTimeout(() => { cut.style.opacity = 0 }, 60) }, 300)
+    setTimeout(() => { scrollTo(0, walk.offsetTop + rest(1) * H); setTimeout(() => { cut.style.opacity = 0 }, 60) }, 300)
   }
   next.addEventListener("click", () => { now === scenes.length - 1 ? again() : glide(target(1)) })
   for (const e of ["wheel", "touchstart", "pointerdown"]) addEventListener(e, (ev) => { if (!ev.target.closest?.(".next")) stop() }, { passive: true })

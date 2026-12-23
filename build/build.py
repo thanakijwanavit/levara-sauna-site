@@ -4,7 +4,7 @@
 python3 -B build/build.py            write the pages
 python3 -B build/build.py OUT_DIR    also copy everything that is published into OUT_DIR
 """
-import html, json, pathlib, shutil, sys
+import hashlib, html, json, pathlib, re, shutil, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from words import W, ROOMS, STEPS, SCENES
 from drawings import plan_svg, mini_svg, section_svg, lines_svg
@@ -12,7 +12,23 @@ from drawings import plan_svg, mini_svg, section_svg, lines_svg
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = "https://levara-sauna.tenxor.sh"
 FORWARD = '<script>if (location.hostname.endsWith("github.io")) location.replace("https://levara-sauna.tenxor.sh" + (location.pathname.replace(/^\\/levara-sauna-site(?=\\/|$)/, "") || "/") + location.search + location.hash)</script>'
-e = html.escape
+
+
+def nb(s):
+    """A number stays on one line with its unit and with the other end of its range."""
+    s = re.sub(r"(\d) (to|by|×|ถึง) (?=\d)", "\\1\u00a0\\2\u00a0", s)
+    return re.sub(r"(\d) (?=(?:°C|kW|mm|cm|m|metres|minutes|degrees|people|มม\.|ซม\.|ม\.|เมตร|นาที|องศา|กิโลวัตต์|คน)(?![A-Za-z]))", "\\1\u00a0", s)
+
+
+def e(s):
+    return html.escape(nb(s))
+
+
+def dated(m):
+    """Browsers keep a picture for a day: a changed picture, or a changed depth map of it, gets a new address."""
+    f = ROOT / m[0]
+    d = ROOT / "assets/depth" / re.sub(r"-\d+(?=\.webp)", "", f.name)
+    return m[0] + "?v=" + hashlib.sha1(f.read_bytes() + (d.read_bytes() if d.exists() else b"")).hexdigest()[:6]
 
 
 def pic(name, alt, sizes="100vw", eager=False, cls="", tall=True):
@@ -81,7 +97,7 @@ def home(L):
         tag = "h1" if n == 0 else "h2"
         over = f'<div class="inner" aria-hidden="true">{NEAR}</div>' if n == 0 else ""
         out.append(f'<article class="scene" data-scene="{s["id"]}"><div class="clip"><div class="cam">{pic(s["pic"], s["alt"][i], eager=n == 0)}{over}</div></div>'
-                   f'<div class="say" data-next="{e(s["next"][i])}"><{tag}>{e(s["title"][i])}</{tag}><p>{e(s["text"][i])}</p></div></article>')
+                   f'<div class="say" data-scene="{s["id"]}" data-next="{e(s["next"][i])}"><{tag}>{e(s["title"][i])}</{tag}><p>{e(s["text"][i])}</p></div></article>')
         if n == 0:
             out.append(f'<div class="facade" aria-hidden="true">{pic("facade", "")}</div>')
         if n in (1, 3, 5):
@@ -120,14 +136,14 @@ def home(L):
 <div class="round"><div class="bar" role="group" aria-label="{t("steps")}">{bars}<svg class="ties" aria-hidden="true">{"<path/>" * 5}</svg><div class="strip" aria-hidden="true">{strip}</div></div>
 <div class="step"><div aria-live="polite"><h3 id="s-title"></h3><p id="s-text"></p><p class="src" id="s-src"></p></div><div>{mini_svg("where", False)}<p class="src" id="ends"></p></div></div>
 <div class="opts"><button type="button" class="btn wood play">{t("play")}</button><label class="check"><input type="checkbox" id="first"><span>{t("first")}</span></label><div class="stepper"><span>{t("cool")}</span><button type="button" class="less" aria-label="{t("less")}">−</button><output id="cool"></output><button type="button" class="more" aria-label="{t("more")}">+</button></div></div>
-<p class="src care">{W["care"][i]}</p></div></section>''')
+<p class="src care">{nb(W["care"][i])}</p></div></section>''')
     out.append(f'''</main>
 <footer class="foot">{lines_svg()}<h2>{t("foot")}</h2><div class="go"><a class="btn" href="{docs}">{t("open-lib")}</a><a href="{docs}#files">{t("files")}</a><a href="{"index-th.html" if L == "en" else "index.html"}" lang="{"th" if L == "en" else "en"}">{"อ่านภาษาไทย" if L == "en" else "Read in English"}</a></div>
 <p class="small">{t("true")}</p><p class="small">{t("basis")}</p></footer>''')
-    words = {k: W[k][i] for k in ("dry", "steam", "again", "cm", "min", "duck", "ends", "play", "stop")}
-    words["steps"] = [{k: s[k][i] for k in ("title", "text", "src", "first", "src1") if k in s} for s in STEPS]
+    words = {k: nb(W[k][i]) for k in ("dry", "steam", "again", "cm", "min", "duck", "ends", "play", "stop")}
+    words["steps"] = [{k: nb(s[k][i]) for k in ("title", "text", "src", "first", "src1") if k in s} for s in STEPS]
     out.append(f'<script type="application/json" id="words">{json.dumps(words, ensure_ascii=False).replace("</", "<\\/")}</script>\n<script defer src="assets/walk.js"></script>\n<script defer src="assets/people.js"></script>\n<script defer src="assets/suite.js"></script>\n<script defer src="assets/air.js"></script>\n</body>\n</html>\n')
-    return "\n".join(out)
+    return re.sub(r"assets/img/[\w-]+\.webp", dated, "\n".join(out))
 
 
 if __name__ == "__main__":

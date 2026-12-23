@@ -2,7 +2,7 @@
 
 **Who it is for.** The owner of a house with a pool, and the people who will build the suite. The owner wants to feel it, the builder wants the numbers.
 **One idea.** Three doors, three temperatures. On the plan every turn of the walk is a right turn, so the suite is a ring: pool, passage, infrared, hot, water, passage.
-**One memorable moment.** You scroll and pass through the glass of each door. The figure in the corner climbs from 26 to 90 degrees; the light warms and the page falls silent.
+**One memorable moment.** You scroll and pass through the glass of each door. The figure climbs from 26 to 90 degrees; the light warms and the page falls silent. Heat rises: on a wide screen the figure floats from the bottom corner to the top one, and the stones stay free.
 
 ## Look
 
@@ -25,7 +25,7 @@
 6. **An evening**: choose when the first heat starts; the light over the pool and five steps follow, with minutes and their sources. Names and times stand above their blocks, joined by a thin line, so a block of five minutes stays readable. First visit and cool-down can be changed.
 7. **The library** (`docs.html`): enlarge ten drawings (drag, wheel, pinch, keys), read 18 documents with real tables, download PDFs with their size.
 
-On a phone: own tall pictures, figure and plan at the top, words and button at the bottom, the evening as a column, the section cropped to the person.
+On a phone: own tall pictures (the infrared room shows its corner with a panel, the hot room its stones: `object-position` in `site.css`, which `air.js` reads), figure and plan at the top, words and button at the bottom, the evening as a column, the section cropped to the person.
 
 ## Motion
 

@@ -73,7 +73,6 @@ summary em{white-space:nowrap;font-style:normal;color:var(--muted);font-size:1re
 @media (max-width:760px){
   .lead{grid-template-columns:minmax(0,1fr);padding-top:36px}
   .wall{display:block}.wall h2{margin-bottom:8px}.wall figure{margin-top:36px}
-  .wall figure:nth-of-type(n+7) .open{aspect-ratio:auto}.wall figure:nth-of-type(n+7) img{height:auto}
   .docs{grid-template-columns:minmax(0,1fr)}.side{position:static}
   summary em{font-size:.9375rem}
   .wall>.hint{text-align:left;justify-self:start}

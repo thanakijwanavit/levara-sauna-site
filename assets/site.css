@@ -40,7 +40,7 @@ button,input{font:inherit;color:inherit}
 .scene{position:relative}
 .scene img{width:100%;height:auto}
 .scene .say{padding:22px var(--gap) 44px}
-.say h1,.say h2{font-size:clamp(2.6rem,6.3vw,6rem)}
+.say h1,.say h2{font-size:clamp(2.6rem,5.6vw,6rem)}
 .say p{margin-top:16px;max-width:33ch;font-size:clamp(1.0625rem,1.35vw,1.25rem);line-height:1.5}
 .gauge,.next-row,.veil,.glow,.scrim,.leafcam,.facade,.mini,.inner{display:none}
 
@@ -64,19 +64,25 @@ button,input{font:inherit;color:inherit}
 .js .glow::before{content:"";position:absolute;inset:0;background:radial-gradient(84% 96% at 50% 42%,rgba(226,80,30,0) 50%,rgba(226,80,30,.26) 80%,rgba(236,98,38,.6) 118%);animation:breathe 5.2s ease-in-out infinite alternate}
 @keyframes breathe{from{opacity:.62}to{opacity:1}}
 .js .veil.cut{z-index:60;background:#0c0806;transition:opacity .28s}
-.js .say{position:absolute;z-index:30;left:var(--gap);right:var(--gap);bottom:calc(100lvh - 100svh + 128px);padding:0;opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .11s,transform .11s,visibility 0s .11s}
+.js .say{position:absolute;z-index:30;left:var(--gap);right:var(--gap);bottom:128px;bottom:calc(100lvh - 100svh + 128px);padding:0;opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .11s,transform .11s,visibility 0s .11s}
 .js .say.on{opacity:1;visibility:visible;transform:none;transition:opacity .22s ease-out,transform .22s var(--ease),visibility 0s}
-.js .say h1{max-width:11ch}.js .say h2{max-width:15ch}
-.js .next-row{position:absolute;z-index:32;left:var(--gap);bottom:calc(100lvh - 100svh + 40px);display:flex;gap:26px;align-items:center}
+.js .say h2{max-width:15ch}
+.js .next-row{position:absolute;z-index:32;left:var(--gap);bottom:40px;bottom:calc(100lvh - 100svh + 40px);display:flex;gap:26px;align-items:center}
 .next-row .quiet{color:#fff}
-.js .gauge{display:flex;align-items:flex-end;gap:34px;position:absolute;z-index:31;right:var(--gap);bottom:calc(100lvh - 100svh + 34px)}
-.gauge output{font-size:clamp(6.5rem,14.5vw,15rem);font-weight:200;line-height:.78;letter-spacing:-.055em;font-variant-numeric:tabular-nums lining-nums;color:#cfe6e8}
+.js .gauge{display:flex;align-items:flex-end;gap:34px;position:absolute;z-index:31;right:var(--gap);bottom:34px;bottom:calc(100lvh - 100svh + 34px)}
+.gauge output{font-size:clamp(6.5rem,min(12.6vw,21vh),15rem);font-weight:200;line-height:.78;letter-spacing:-.055em;font-variant-numeric:tabular-nums lining-nums;color:#cfe6e8}
 .js .mini{display:block;width:154px;height:auto;margin-bottom:6px;overflow:visible;transition:opacity .4s}
 .mini .w{fill:none;stroke:#fff;stroke-width:5;opacity:.9}
 .mini .d{stroke:#0e0a07;stroke-width:7}
 .mini .p{fill:#fff}
 .mini .v{fill:#fff;opacity:.32}
 .mini .l{stroke:#8fc3cb;stroke-width:4;fill:none}
+
+@media (min-width:761px){.js .say[data-scene=pool] p{max-width:none}} /* one line each, so both glowing doors stay free */
+@media (max-aspect-ratio:86/100){
+  .js .scene[data-scene=infrared] .cam img{object-position:0 50%}
+  .js .scene[data-scene=hot] .cam img{object-position:100% 50%}
+}
 
 /* what your hands meet */
 .touch{padding:clamp(88px,13vw,200px) 0 clamp(80px,10vw,150px);display:grid;grid-template-columns:var(--gap) repeat(12,minmax(0,1fr)) var(--gap);column-gap:clamp(12px,1.6vw,26px);align-items:start}
@@ -86,14 +92,14 @@ button,input{font:inherit;color:inherit}
 .touch img{width:100%;height:100%;object-fit:cover;transform-origin:var(--x,50%) var(--y,50%);transition:transform .7s var(--ease)}
 .touch .near img{transform:scale(1.28)}
 .touch figcaption{padding-top:16px;max-width:34ch;color:var(--text)}
-.f-handle{grid-column:1/6;grid-row:2;margin-top:clamp(40px,6vw,96px)}
+.touch .f-handle{grid-column:1/6;grid-row:2;margin-top:clamp(40px,6vw,96px)}
 .f-handle .im{aspect-ratio:4/5}
 .f-handle figcaption{padding-left:var(--gap)}
 .f-boards{grid-column:7/14;grid-row:2;align-self:end}
 .f-boards .im{aspect-ratio:7/4}
-.f-floor{grid-column:3/9;grid-row:3;margin-top:clamp(48px,7vw,120px)}
+.touch .f-floor{grid-column:3/9;grid-row:3;margin-top:clamp(48px,7vw,120px)}
 .f-floor .im{aspect-ratio:3/2}
-.f-towel{grid-column:10/15;grid-row:3;margin-top:clamp(120px,16vw,280px)}
+.touch .f-towel{grid-column:10/15;grid-row:3;margin-top:clamp(120px,16vw,280px)}
 .f-towel .im{aspect-ratio:3/4}
 .f-towel figcaption{padding-right:var(--gap)}
 
@@ -195,22 +201,23 @@ button.twb-launcher:hover,button.twb-launcher:focus-visible{opacity:1!important}
   body{font-size:1.0625rem}
   .head{padding:10px var(--gap)}
   .head nav{gap:20px}
-  .js .say{bottom:calc(100lvh - 100svh + 104px)}
+  .js .say{bottom:104px;bottom:calc(100lvh - 100svh + 104px)}
+  .js .say[data-scene=hot] h2{max-width:6ch}
   .say h1,.say h2{font-size:clamp(2.7rem,12.4vw,3.6rem)}
+  .js .say h1{max-width:11ch}
   .js .say p{max-width:30ch}
-  .js .next-row{left:var(--gap);right:var(--gap);bottom:calc(100lvh - 100svh + 24px);gap:18px}
+  .js .next-row{left:var(--gap);right:var(--gap);bottom:24px;bottom:calc(100lvh - 100svh + 24px);gap:18px}
   .next-row .btn{flex:1}
   .js .gauge{top:58px;bottom:auto;right:var(--gap);left:var(--gap);flex-direction:row-reverse;justify-content:space-between;align-items:flex-start}
   .gauge output{font-size:6.4rem}
   .js .mini{width:104px;margin:10px 0 0}
-  .js .scrim{background:linear-gradient(180deg,rgba(12,10,8,.74) 0,rgba(12,10,8,.5) 17%,rgba(12,10,8,0) 34%),linear-gradient(0deg,rgba(14,10,7,.94) 0,rgba(14,10,7,.8) 26%,rgba(14,10,7,.34) 44%,rgba(14,10,7,0) 58%)}
+  .js .scrim{background:linear-gradient(180deg,rgba(12,10,8,.74) 0,rgba(12,10,8,.5) 17%,rgba(12,10,8,0) 34%),linear-gradient(0deg,rgba(14,10,7,.92) 0,rgba(14,10,7,.72) 11%,rgba(14,10,7,0) 24%),radial-gradient(128% 50% at 0 88%,rgba(14,10,7,.92) 0,rgba(14,10,7,.78) 42%,rgba(14,10,7,.34) 74%,rgba(14,10,7,0) 100%)}
   .touch{display:block;padding:84px 0 0}
   .touch h2{padding:0 var(--gap) 34px}
-  .touch figure{margin:0 0 56px}
+  .touch figure[class]{margin:0 0 56px}
   .touch figcaption{padding:14px var(--gap) 0!important}
   .f-boards{margin-left:18vw!important}
   .f-boards figcaption{padding-left:0!important}
-  .f-floor{margin-right:0}
   .f-towel{margin-right:26vw!important}
   .stones{height:92vh;height:92svh}
   .stones img{object-position:42% 50%}
@@ -223,8 +230,6 @@ button.twb-launcher:hover,button.twb-launcher:focus-visible{opacity:1!important}
   .view .shot{aspect-ratio:1/1}
   .view h3,.view .facts,.plan .note{margin-inline:var(--gap)}
   .stand .top{gap:26px}
-  .stand .scroll{overflow:hidden}
-  .stand svg{width:136%;max-width:none;margin-left:-34%}
   .foot .lines{width:122vw;right:-46vw;top:auto;bottom:-30px;opacity:.6}
   .foot{padding-bottom:78vw}
   .sky{height:64vh;height:64svh;min-height:430px}
@@ -250,8 +255,26 @@ button.twb-launcher:hover,button.twb-launcher:focus-visible{opacity:1!important}
 .stand .fig path{fill:#f8fbfa;stroke:none}
 .stand .fig .towel{fill:#b7cbc8}
 .stand .note{padding:0 var(--gap);color:#c3d4d2}
+.stand .scroll{overflow:hidden}
+.stand svg{overflow:visible;max-width:calc((100vh - 40px)*1.9);margin-left:auto}
+.drawing{max-height:calc(100vh - 60px)}
 .bar small{font-size:1rem;display:block}
 .strip,.ties{display:none}
+@media (min-width:1024px) and (max-width:1199px){.drawing .dm text{font-size:14px}}
+@media (min-width:761px) and (max-width:1023px){.drawing .nm{font-size:20px}.drawing .tp{font-size:30px}.drawing .dm text,.drawing .on{font-size:19px}}
+@media (min-width:761px) and (max-width:1179px){.stand svg text{font-size:15px}}
+@media (min-width:761px) and (max-width:1179px) and (min-height:600px){
+  .stand .top{position:static;width:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px 40px;align-items:end;padding-top:80px}
+  .stand .reads{grid-column:1/-1}
+  .stand svg{padding-top:24px}
+}
+@media (min-width:761px) and (max-height:599px){ /* a phone on its side: slider and figure on one screen */
+  .stand .top{top:22px;gap:8px}
+  .stand h2{max-width:none;font-size:2rem}
+  .stand .reads{gap:6px 24px;flex-wrap:nowrap}
+  .stand .reads p{max-width:19ch;font-size:1rem;line-height:1.35}
+  .stand svg{padding-top:22px}
+}
 @media (min-width:761px){
   .bar{display:block;height:238px;margin-top:26px}
   .bar button{position:absolute;left:0;top:0;min-width:0;padding:0 4px 6px 0;background:none;color:#e6eeec;overflow:visible;white-space:nowrap;transform:translateX(var(--x,0));transition:transform .5s var(--ease),color .3s}
@@ -268,7 +291,7 @@ button.twb-launcher:hover,button.twb-launcher:focus-visible{opacity:1!important}
 @media (max-width:760px){
   .drawing .nm{font-size:21px}.drawing .tp{font-size:31px}.drawing .dm text{font-size:21px}.drawing .on{font-size:21px}
   .stand .top{position:static;width:auto;padding-top:80px}
-  .stand svg{width:214%;margin:28px 0 0 -110.5%;padding:0}
+  .stand svg{width:203%;max-width:none;margin:28px 0 0 -102%;padding:0}
   .bar small{display:inline}
   .plan .sheet .note{margin-inline:calc(var(--gap) - 12px)}
   button.twb-launcher{right:0!important;bottom:max(2px,env(safe-area-inset-bottom))!important}

@@ -13,9 +13,9 @@ float lod(sampler2D t){return max(0.,log2(float(textureSize(t,0).x)*F.z/R));} //
 float hs(ivec2 v){uvec2 q=uvec2(v)*uvec2(1597334677u,3812015801u);return float((q.x^q.y)*1597334677u)/4294967295.;} // whole numbers: neighbours agree exactly
 float n(vec2 v){vec2 c=floor(v),f=clamp(v-c,0.,1.);ivec2 i=ivec2(c);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+ivec2(1,0)),f.x),mix(hs(i+ivec2(0,1)),hs(i+1),f.x),f.y);}
 float fb(vec2 v){return n(v)*.52+n(v*2.1+7.)*.3+n(v*4.3+3.)*.18;}`
-  // Rooms and pool. A heat, H stones (x, y, half width), S steam, M hand, W water, B water fields, N what stands before the water, C rings
+  // Rooms and pool. A heat, H stones (x, y, half width), S steam, M hand, W water, B water fields, N depth from which things stand before the water, C rings
   const ROOM = LIB + `
-uniform sampler2D I;uniform float A,S,W;uniform vec3 H,M,C[6];uniform vec4 B[3],N;
+uniform sampler2D I;uniform float A,S,W,N;uniform vec3 H,M,C[6];uniform vec4 B[3];
 void main(){vec2 u=eye(F.xy+p*F.zw),a=vec2(u.x*Q,u.y);vec3 add=vec3(0);float mul=1.;vec2 s=u;
 if(Y.w>0.){float g=textureLod(Z,u,0.).g*Y.w*(.3+1.1*n(vec2(T*.23+a.x*.8,3.)));s+=g*vec2(n(vec2(a.x*3.+T*.4,a.y*3.-T*.3))-.5+(n(vec2(a.x*12.-T*1.1,a.y*10.+T*.8))-.5)*.6,(n(vec2(a.x*5.+9.,a.y*5.+T*.5))-.5)*.7);}
 if(A>0.){float r=n(vec2(a.x*8.,a.y*15.+T*1.5))-.5,q=n(vec2(a.x*19.+7.,a.y*33.+T*3.1))-.5;
@@ -23,13 +23,13 @@ float h=(H.y-u.y)/.5,w=(u.x-H.x)/(H.z*(1.+1.5*max(h,0.)));float k=H.z>0.?exp(-w*
 float m=M.z*exp(-dot(vec2((u.x-M.x)*Q,u.y-M.y),vec2((u.x-M.x)*Q,u.y-M.y))*26.);
 s+=vec2(r*.68+q*.32,(r-q)*.22)*A*(1.+k*.9+m*4.6);
 float d=fb(vec2(a.x*5.+sin(T*.5+u.y*6.)*.25,u.y*5.+T*.62));add=vec3(1.,.87,.74)*k*smoothstep(.36,.82,d)*S;}
-if(W>0.){for(int i=0;i<3;i++){vec4 b=B[i];if(u.x>b.x&&u.x<b.z&&u.y>b.y&&u.y<b.w&&!(u.x>N.x&&u.x<N.z&&u.y>N.y&&u.y<N.w)){
+if(W>0.){for(int i=0;i<3;i++){vec4 b=B[i];if(u.x>b.x&&u.x<b.z&&u.y>b.y&&u.y<b.w&&textureLod(Z,u,0.).r<N){
 float y=(u.y-b.y)/(B[0].w-b.y),z=1./(y+.16);vec2 g=vec2((u.x-.5)*Q*z*3.2,z*5.4);
 float e=n(g*vec2(1.,2.)+vec2(T*.22,-T*.62))-.5,f=n(g*vec2(2.3,4.4)+vec2(-T*.34,-T*.95)+4.)-.5;
 vec2 d=vec2(e*.75+f*.35,e*.9+f*.7);
 for(int c=0;c<6;c++){float t=T-C[c].z;if(C[c].z>0.&&t<5.){vec2 v=vec2((u.x-C[c].x)*Q,(u.y-C[c].y)*3.4);float l=length(v)+1e-4,x=l-t*.085*(1.+.4*C[c].y);
 d+=normalize(v)*sin(x*150.)*exp(-x*x*900.)*exp(-t*.75)*1.7;mul+=sin(x*150.)*exp(-x*x*900.)*exp(-t*.75)*.42;}}
-s=clamp(u+d*vec2(.011,.02)*(.22+y)*W,b.xy+vec2(.002,.004),b.zw-vec2(.002,.004));mul+=(e*.5+f*.45)*.55*(.4+y)*W;}}}
+s=clamp(u+d*vec2(.011,.02)*(.22+y)*W,b.xy+vec2(.002,.004),b.zw-vec2(.002,.004));if(textureLod(Z,s,0.).r>N)s=u;mul+=(e*.5+f*.45)*.55*(.4+y)*W;}}}
 o=vec4(textureLod(I,s,lod(I)).rgb*mul,1.);o.rgb+=add*(1.-o.rgb);}`
   // Stones. D dry, S with steam, M how much, E seconds since the water, X where it fell
   const STONES = LIB + `
@@ -77,10 +77,14 @@ o=vec4(c+st*(1.-c*.7),1.);}`
       const w = Math.max(W, H * ratio), h = w / ratio, x = (W - w) * px, y = (H - h) * py
       it.map = [-x / w, -y / h, W / w, H / h]; gl.uniform4fv(loc.F, it.map); gl.uniform1f(loc.Q, ratio); gl.uniform1f(loc.R, canvas.width)
     }
+    it.share = (img) => { // which part of the width the style sheet shows: 0 left, 1 right
+      const k = (img.currentSrc || img.src) + innerWidth; if (img.k !== k) { img.k = k; img.px = parseFloat(getComputedStyle(img).objectPosition) / 100 }
+      return img.px
+    }
     it.picture = (img, head, stand) => { // a picture and its depth, seen from where the eye is; false while it loads
       const t = it.texture(img); if (!t) return false
       const map = depth(img), z = map && it.texture(map), [x, y] = head.step(stand, canvas.clientWidth < 760), ratio = img.naturalWidth / img.naturalHeight
-      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, z || t); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); it.fit(img, 0.5, 0.5)
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, z || t); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); it.fit(img, it.share(img), 0.5)
       gl.uniform4f(loc.Y, z ? x * 0.03 / ratio : 0, z ? y * 0.017 : 0, map ? map.focus : 0, z ? 0.006 * head.power : 0)
       return true
     }
@@ -91,9 +95,9 @@ o=vec4(c+st*(1.-c*.7),1.);}`
     "hot-wide": 0.3, "hot-tall": 0.18, "look-wide": 0.51, "look-tall": 0.59, "water-wide": 0.85, "water-tall": 0.85, "vestibule-wide": 0.4, "vestibule-tall": 0.4, "stones-dry": 0.4 }
   const maps = new Map()
   const depth = (img) => {
-    const [, dir, name] = (img.currentSrc || img.src).match(/^(.*)img\/([a-z0-9]+-[a-z]+)-\d+\.webp/) || []
+    const [, dir, name, v] = (img.currentSrc || img.src).match(/^(.*)img\/([a-z0-9]+-[a-z]+)-\d+\.webp(.*)$/) || []
     if (!(name in FOCUS)) return null
-    if (!maps.has(name)) { const m = new Image(); m.src = `${dir}depth/${name}.webp`; m.focus = FOCUS[name]; maps.set(name, m) }
+    if (!maps.has(name)) { const m = new Image(); m.src = `${dir}depth/${name}.webp${v}`; m.focus = FOCUS[name]; maps.set(name, m) }
     return maps.get(name)
   }
   // The eye: it follows the pointer or the finger, and sways a little by itself. "power" goes to 0 while the walk moves on.
@@ -119,9 +123,9 @@ o=vec4(c+st*(1.-c*.7),1.);}`
   const NAMES = ["F", "T", "Q", "R", "A", "S", "W", "H", "M", "B", "N", "C", "Y", "Z"]
   const SPOTS = { // in shares of the picture
     wide: { 0: { water: [[0, 0.811, 1, 1]] }, 1: {}, 2: {}, 7: {}, 3: { heat: [0, 0, 0] }, 4: { heat: [0.705, 0.765, 0.085] }, 5: { heat: [0.722, 0.655, 0.075] },
-      6: { water: [[0.101, 0.58, 0.345, 0.862], [0.366, 0.58, 0.634, 0.862], [0.655, 0.58, 0.905, 0.862]], front: [0.732, 0.785, 1, 1] } },
+      6: { water: [[0.101, 0.58, 0.345, 0.862], [0.366, 0.58, 0.634, 0.862], [0.655, 0.58, 0.9012, 0.862]], front: 0.7 } },
     tall: { 0: { water: [[0, 0.709, 1, 1]] }, 1: {}, 2: {}, 7: {}, 3: { heat: [0, 0, 0] }, 4: { heat: [0.88, 0.735, 0.13] }, 5: { heat: [0.9, 0.63, 0.12] },
-      6: { water: [[0.045, 0.538, 0.166, 0.79], [0.206, 0.538, 0.796, 0.79], [0.83, 0.538, 0.95, 0.79]], front: [0.63, 0.695, 1, 1] } } }
+      6: { water: [[0.045, 0.538, 0.166, 0.79], [0.2075, 0.538, 0.7915, 0.79], [0.83, 0.538, 0.95, 0.79]], front: 0.7 } } }
   let room, sheet, head, stand = 1, at = -1, temp = 26, ask = 0, seen = true, hand = [0, 0, 0], ringAt = 0
   const rings = new Float32Array(18), pads = Array.from({ length: 3 }, () => [2, 2, 2, 2])
   const now = () => performance.now() / 1000 % 3600 + 10
@@ -135,7 +139,7 @@ o=vec4(c+st*(1.-c*.7),1.);}`
     const heat = s.heat ? Math.min(1, Math.max(0, (temp - 54) / 36)) : 0
     gl.uniform1f(loc.T, now()); gl.uniform1f(loc.A, heat ? 0.0004 + 0.0006 * heat : 0); gl.uniform1f(loc.S, 0.42 * heat)
     gl.uniform3fv(loc.H, s.heat || [0, 0, 0]); gl.uniform1f(loc.W, s.water ? 1 : 0)
-    gl.uniform4fv(loc.B, (s.water || []).concat(pads).slice(0, 3).flat()); gl.uniform4fv(loc.N, s.front || [2, 2, 2, 2])
+    gl.uniform4fv(loc.B, (s.water || []).concat(pads).slice(0, 3).flat()); gl.uniform1f(loc.N, s.front || 9)
     hand[2] *= 0.965; gl.uniform3fv(loc.M, hand); gl.uniform3fv(loc.C, rings)
     gl.drawArrays(gl.TRIANGLES, 0, 3); sheet.style.visibility = "inherit"
     if (head.power > 0.95 && cams[at + 1]) { const p = cams[at + 1].querySelector(":scope > picture img"), m = room.texture(p) && depth(p); if (m) room.texture(m) } // the next room is ready before the way leads there
@@ -175,7 +179,7 @@ o=vec4(c+st*(1.-c*.7),1.);}`
       const map = depth(pics[0]), z = map && it.texture(map), [ex, ey] = head.step(1, c.clientWidth < 760), ratio = pics[0].naturalWidth / pics[0].naturalHeight
       gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, z || d); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, s); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, d)
       gl.uniform4f(loc.Y, z ? ex * 0.034 / ratio : 0, z ? ey * 0.02 : 0, map ? map.focus : 0, 0)
-      it.fit(pics[0], c.clientWidth < 761 ? 0.42 : 0.5, 0.5)
+      it.fit(pics[0], it.share(pics[0]), 0.5)
       const e = performance.now() / 1000 - t0, want = e < 0.45 ? 1.25 : e < 4.6 ? 1 : 0.12
       m += (want - m) * (want > m ? 0.09 : 0.016)
       gl.uniform1f(loc.T, now()); gl.uniform1f(loc.M, m); gl.uniform1f(loc.E, e < 12 ? e + 0.12 : 9); gl.uniform1f(loc.X, x)

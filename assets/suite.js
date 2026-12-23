@@ -3,6 +3,10 @@
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)]
   const T = JSON.parse($("#words").textContent), th = document.documentElement.lang === "th"
 
+  // ---- pictures two screens away are fetched now: Safari would wait until they are on the screen
+  const soon = new IntersectionObserver((v) => v.forEach((e) => { if (e.isIntersecting) { e.target.loading = "eager"; soon.unobserve(e.target) } }), { rootMargin: "200% 0%" })
+  $$("img[loading=lazy]").forEach((im) => soon.observe(im))
+
   // ---- what your hands meet: the picture comes closer where you point or press
   $$(".touch .im").forEach((im) => {
     const near = (e) => {
