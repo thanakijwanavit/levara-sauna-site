@@ -56,7 +56,9 @@ def plain(s): return not s or bool(NUM.fullmatch(s))
 
 def inline(s):
     s = html.escape(s, quote=False)
-    s = re.sub(r"\[([^\]]+)\]\((https?://[^)]+)\)", r'<a href="\2">\1</a>', s)
+    s = re.sub(r"\[([^\]]+)\]\((https?://[^)]+|#[a-z-]+)\)", r'<a href="\2">\1</a>', s)
+    s = re.sub(r"0\d-(?:schedules|calculations)/([a-z-]+)\.md", r'<a href="#\1">\g<0></a>', s)  # another document of this page
+    s = s.replace("(sauna v4.pdf)", '(<a href="drawings/sauna-v4.pdf">sauna v4.pdf</a>)')
     s = re.sub(r'<a href="https?://www\.thaweephanwood\.com[^"]*">(.*?)</a>', r"\1", s)  # address is gone (23 Dec 2026)
     s = re.sub(r"\*{4,}\\?_\*{4,}|_{4,}", '<span class="fill"></span>', s)  # a line to sign on
     s = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", s); s = re.sub(r"(?<!\w)\*([^*]+)\*(?!\w)", r"<em>\1</em>", s)

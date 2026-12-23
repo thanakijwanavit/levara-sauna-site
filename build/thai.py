@@ -215,7 +215,7 @@ Air-filled IGU ¦ กระจกสองชั้นเติมอากา�
 **Recommended** ¦ **แนะนำ**
 Argon-filled IGU ¦ กระจกสองชั้นเติมอาร์กอน
 Optional upgrade ¦ ทางเลือกเพิ่มเติม
-See 04-calculations/glass-cost-comparison.md for detailed analysis. ¦ รายละเอียดอยู่ในตารางเปรียบเทียบราคากระจกด้านล่าง
+See 04-calculations/glass-cost-comparison.md for detailed analysis. ¦ รายละเอียดอยู่ใน[ตารางเปรียบเทียบราคากระจก](#glass-cost-comparison)ด้านล่าง
 SS hinges ¦ บานพับสเตนเลส
 3 per door ¦ บานละ 3 ตัว
 Magnetic latches ¦ กลอนแม่เหล็ก

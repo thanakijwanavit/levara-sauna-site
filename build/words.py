@@ -102,7 +102,7 @@ DOC = ("acceptance-criteria.md",)
 STEPS = [
     {"c": "#aebfbc", "name": ("Heat up", "อุ่นเตา"), "title": ("Heat up for # minutes", "อุ่นเตา # นาที"),
      "text": ("Switch the rooms on from the passage. The hot room needs 45 minutes to reach 85 °C at head height.", "เปิดเครื่องจากในโถง ห้องร้อนใช้เวลา 45 นาทีจนถึง 85 °C ที่ระดับศีรษะ"),
-     "src": ('From the <a href="acceptance-criteria.md">acceptance criteria</a> of the design.', 'จาก<a href="acceptance-criteria.md">เกณฑ์การตรวจรับ</a>ของแบบ')},
+     "src": ('From the <a href="docs.html#acceptance-criteria">acceptance criteria</a> of the design.', 'จาก<a href="docs.html#acceptance-criteria">เกณฑ์การตรวจรับ</a>ของแบบ (ภาษาอังกฤษ)')},
     {"c": "#ecc88f", "name": ("Infrared room", "ห้องอินฟราเรด"), "title": ("Infrared room, # minutes", "ห้องอินฟราเรด # นาที"),
      "text": ("55 °C. Drink a glass of water first, then lean back against the slats.", "55 °C ดื่มน้ำหนึ่งแก้วก่อน แล้วเอนหลังพิงระแนงไม้"),
      "first": ("55 °C. Five minutes is enough for the first time.", "55 °C ครั้งแรกห้านาทีก็พอ"),
