@@ -1,0 +1,43 @@
+# Design book: Levara sauna suite
+
+**Who it is for.** The owner of a house with a pool, and the people who will build the suite. The owner wants to feel it, the builder wants the numbers.
+**One idea.** Three doors, three temperatures. On the plan every turn of the walk is a right turn, so the suite is a ring: pool, passage, infrared, hot, water, passage.
+**One memorable moment.** You scroll and pass through the glass of each door. The figure in the corner climbs from 26 to 90 degrees; the light warms and the page falls silent.
+
+## Look
+
+| | |
+|---|---|
+| Type | Anuphan, one family for Latin and Thai. Light 300 for headlines up to 6 rem, 200 for the temperature, 400 for text at 17 to 18 px |
+| Colour | morning grey-green `#e4e9e7`, paper `#f3f6f4`, ink `#14201f`, deep pool `#17363c`, pool `#2f6f7a`, hinoki `#d9b382`, ember `#e2502a` (focus and route only), night `#120c09` |
+| Heat | 26° `#c4dcdd`, 55° `#ecc88f`, 85° `#ea8f4b`: the same three colours in the plan, the evening bar and the figure |
+| Pictures | photographic, eye height 1.55 m, one lens, blue hour outside and warm light inside. One scale model, so doors, benches and stones stay where the plan has them. No people |
+| Shape | square corners, no cards, no icons, no shadows. Full-bleed pictures beside quiet flat colour |
+| Words | short and plain. The number first, then what it means for the body |
+
+## Screens, and what a visitor can do there
+
+1. **The walk** (8 pictures, wide and tall): scroll, tap the button, or use the arrow keys. A small plan shows where you stand.
+2. **What your hands meet**: handle, boards, floor, towel. Looking only.
+3. **The stones**: pour water; steam rises and you hear it.
+4. **The plan**: tap a room; its picture and its measures open. Drawn from v1.0.
+5. **Stand in it**: set your height, choose the upper bench; a person at true scale stands and sits, with the air above the head in centimetres.
+6. **An evening**: choose when the first heat starts; the light over the pool and five steps follow, with minutes and their sources. First visit and cool-down can be changed.
+7. **The library** (`docs.html`): enlarge ten drawings (drag, wheel, pinch, keys), read 18 documents with real tables, download PDFs with their size.
+
+On a phone: own tall pictures, figure and plan at the top, words and button at the bottom, the evening as a column, the section cropped to the person.
+
+## Never
+
+A menu bar full of links, badges, icon grids, rounded cards, gradients as decoration, small capitals above headlines, two type families, claims the documents do not carry.
+
+## References
+
+- [NCDA](https://refero.design/styles/fa76fccf-223e-44a8-9c8b-c220e5379f06): architecture first, words second
+- [Josephmark](https://refero.design/styles/8325ac5f-c044-4b27-98fb-b16b09a75a00): one large light grotesque does all the work
+- [Unknown Untitled](https://refero.design/styles/27cdae81-bc01-4303-8d7c-76e2a229da51): dark, quiet, full picture
+- [KOBU](https://mobbin.com/sites/sections/79b3c5a4-83c8-46f4-a63a-fcd4697964cd) and [Co_Mory Sacko](https://mobbin.com/sites/sections/96a5a485-2b70-48b4-b3d4-f6e94e1cbc25): one picture, one sentence
+
+## Known limits
+
+The passage temperature of 26 °C, the exact place of door D2, the wall thickness and the window edges are our reading; the page says so. The cool-down minutes are the visitor's choice, because no source we read gives a number.

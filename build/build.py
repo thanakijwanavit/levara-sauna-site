@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+"""Writes index.html, index-th.html, docs.html and docs-th.html into the repository root.
+
+python3 -B build/build.py            write the pages
+python3 -B build/build.py OUT_DIR    also copy everything that is published into OUT_DIR
+"""
+import html, json, pathlib, shutil, sys
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+from words import W, ROOMS, STEPS, SCENES
+from drawings import plan_svg, mini_svg, section_svg, lines_svg
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+SITE = "https://levara-sauna.tenxor.sh"
+FORWARD = '<script>if (location.hostname.endsWith("github.io")) location.replace("https://levara-sauna.tenxor.sh" + (location.pathname.replace(/^\\/levara-sauna-site(?=\\/|$)/, "") || "/") + location.search + location.hash)</script>'
+e = html.escape
+
+
+def pic(name, alt, sizes="100vw", eager=False, cls="", tall=True):
+    """A wide picture, with its own tall version for a phone."""
+    load = 'fetchpriority="high"' if eager else 'loading="lazy" decoding="async"'
+    c = f' class="{cls}"' if cls else ""
+    t = f'<source media="(max-aspect-ratio: 86/100)" type="image/webp" srcset="assets/img/{name}-tall-780.webp 780w, assets/img/{name}-tall-1024.webp 1024w" sizes="125vw" width="1024" height="1536">' if tall else ""
+    return (f'<picture>{t}<img{c} src="assets/img/{name}-wide-1672.webp" srcset="assets/img/{name}-wide-1100.webp 1100w, assets/img/{name}-wide-1672.webp 1672w" '
+            f'sizes="{sizes}" width="1672" height="941" alt="{e(alt)}" {load}></picture>')
+
+
+def one(name, alt, small, big, w, h, sizes, cls=""):
+    c = f' class="{cls}"' if cls else ""
+    return f'<img{c} src="assets/img/{name}-{big}.webp" srcset="assets/img/{name}-{small}.webp {small}w, assets/img/{name}-{big}.webp {big}w" sizes="{sizes}" width="{w}" height="{h}" alt="{e(alt)}" loading="lazy" decoding="async">'
+
+
+def head(L, page, title, desc, extra=""):
+    th = L == "th"
+    here = {"index": "" if not th else "index-th.html", "docs": "docs-th.html" if th else "docs.html"}[page]
+    other = {"index": ("", "index-th.html"), "docs": ("docs.html", "docs-th.html")}[page]
+    return f'''<!DOCTYPE html>
+<html lang="{L}">
+<head>
+{FORWARD}
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{e(title)}</title>
+<meta name="description" content="{e(desc)}">
+<link rel="canonical" href="{SITE}/{here}">
+<link rel="alternate" hreflang="en" href="{SITE}/{other[0]}">
+<link rel="alternate" hreflang="th" href="{SITE}/{other[1]}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:url" content="{SITE}/{here}">
+<meta property="og:image" content="{SITE}/assets/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#120c09">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/anuphan-{"thai" if th else "latin"}.woff2" as="font" type="font/woff2" crossorigin>
+{extra}<link rel="stylesheet" href="assets/site.css">
+<script>document.documentElement.classList.add("js")</script>
+<script defer src="assets/appearance/config.js"></script>
+<script defer src="assets/appearance/launcher.js"></script>
+</head>
+'''
+
+
+def home(L):
+    t = lambda k: e(W[k][0 if L == "en" else 1])
+    i = 0 if L == "en" else 1
+    docs = "docs.html" if L == "en" else "docs-th.html"
+    out = [head(L, "index", W["title"][i], W["desc"][i],
+        '<link rel="preload" as="image" type="image/webp" media="(max-aspect-ratio: 86/100)" imagesrcset="assets/img/pool-tall-780.webp 780w, assets/img/pool-tall-1024.webp 1024w" imagesizes="125vw" fetchpriority="high">\n'
+        '<link rel="preload" as="image" type="image/webp" media="(min-aspect-ratio: 86/100)" imagesrcset="assets/img/pool-wide-1100.webp 1100w, assets/img/pool-wide-1672.webp 1672w" imagesizes="100vw" fetchpriority="high">\n')]
+    out.append(f'<body>\n<a class="skip" href="#plan">{t("skip")}</a>\n<main>\n<section class="walk" aria-label="{t("walk")}">\n<div class="stage">')
+    out.append(f'<div class="head"><a class="mark" href="#top" aria-label="{t("mark")}">{t("mark")}</a><nav aria-label="{t("nav")}"><a href="{docs}">{t("library")}</a><a href="{"index-th.html" if L == "en" else "index.html"}" lang="{"th" if L == "en" else "en"}" hreflang="{"th" if L == "en" else "en"}">{"ไทย" if L == "en" else "English"}</a></nav></div>')
+    for n, s in enumerate(SCENES):
+        tag = "h1" if n == 0 else "h2"
+        over = f'<div class="inner" aria-hidden="true">{pic("inner", "")}</div>' if n == 0 else ""
+        under = f'<div class="blend" aria-hidden="true">{pic(s["pic"], "")}</div>' if n == 1 else ""
+        out.append(f'<article class="scene" data-scene="{s["id"]}"><div class="clip"><div class="cam">{under}{pic(s["pic"], s["alt"][i], eager=n == 0)}{over}</div></div>'
+                   f'<div class="say" data-next="{e(s["next"][i])}"><{tag}>{e(s["title"][i])}</{tag}><p>{e(s["text"][i])}</p></div></article>')
+        if n == 0:
+            out.append(f'<div class="facade" aria-hidden="true">{pic("facade", "")}</div>')
+        if n in (1, 3, 5):
+            out.append(f'<div class="leafcam" data-i="{n}" aria-hidden="true"><div class="leaf">{pic(s["pic"], "")}</div></div>')
+    out.append(f'<div class="veil heat"></div><div class="scrim"></div>'
+               f'<div class="gauge"><output aria-live="off" aria-label="{t("temp")}">26°</output>{mini_svg("mini", True)}</div>'
+               f'<div class="next-row"><button type="button" class="btn wood next">{e(SCENES[0]["next"][i])}</button><a class="quiet to-plan" href="#plan" hidden>{t("toplan")}</a></div><div class="veil cut"></div>')
+    out.append('</div>\n</section>')
+
+    fig = lambda c, img, cap: f'<figure class="{c}"><div class="im">{img}</div><figcaption>{cap}</figcaption></figure>'
+    out.append(f'''<section class="touch"><h2>{t("touch")}</h2>
+{fig("f-handle", one("close-handle", W["a-handle"][i], 780, 1024, 1024, 1536, "(max-width:760px) 125vw, 38vw"), t("c-handle"))}
+{fig("f-boards", one("close-boards", W["a-boards"][i], 1100, 1672, 1672, 941, "(max-width:760px) 104vw, 52vw"), t("c-boards"))}
+{fig("f-floor", one("close-floor", W["a-floor"][i], 1100, 1672, 1672, 941, "(max-width:760px) 130vw, 46vw"), t("c-floor"))}
+{fig("f-towel", one("close-towel", W["a-towel"][i], 780, 1024, 1024, 1536, "(max-width:760px) 96vw, 34vw"), t("c-towel"))}
+</section>''')
+    out.append(f'''<section class="stones">{one("stones-dry", W["a-stones"][i], 1100, 1672, 1672, 941, "(max-width:760px) 410vw, 100vw")}{one("stones-steam", "", 1100, 1672, 1672, 941, "(max-width:760px) 410vw, 100vw", "steam")}
+<div class="over"><div><h2>{t("stones")}</h2><p aria-live="polite">{t("dry")}</p></div><button type="button" class="btn wood pour">{t("pour")}</button></div></section>''')
+
+    shots = "".join(one(f'{r["pic"]}-wide', r["alt"][i], 1100, 1672, 1672, 941, "(max-width:760px) 215vw, 50vw").replace("<img", f'<img data-room="{k}"') for k, r in ROOMS.items())
+    facts = "".join(f'<div data-room="{k}" hidden><h3>{e(r["name"][i])}<b>{e(r["temp"][i])}</b></h3><dl class="facts">' + "".join(f"<dt>{e(a[i])}</dt><dd>{e(b[i])}</dd>" for a, b in r["facts"]) + "</dl></div>" for k, r in ROOMS.items())
+    out.append(f'''<section class="plan" id="plan"><header><h2>{t("ring")}</h2><p>{t("ring-p")}</p></header>
+<div class="sheet">{plan_svg(L)}<p class="note">{t("plan-note")}</p></div>
+<div class="view" aria-live="polite"><div class="shot">{shots}</div>{facts}</div></section>''')
+
+    out.append(f'''<section class="stand"><div class="top"><h2>{t("stand")}</h2>
+<div class="ctl"><label for="height"><span>{t("height")}</span><output id="height-out" for="height">170 cm</output></label><input type="range" id="height" min="120" max="205" value="170">
+<label class="check"><input type="checkbox" id="upper"><span>{t("upper")}</span></label></div>
+<div class="reads"><p><b id="r-air"></b>{t("r-air")}</p><p><b id="r-door"></b>{t("r-door")}</p></div></div>
+<div class="scroll">{section_svg(L)}</div><p class="note">{t("stand-note")}</p></section>''')
+
+    bars = "".join(f'<button type="button" style="--c:{s["c"]}"><b></b><span>{e(s["name"][i])}</span> <small></small></button>' for s in STEPS)
+    out.append(f'''<section class="evening"><div class="sky">{one("pool-wide", W["a-sky"][i], 1100, 1672, 1672, 941, "(max-width:760px) 290vw, 100vw")}{one("pool-day-wide", "", 1100, 1672, 1672, 941, "(max-width:760px) 290vw, 100vw", "day")}{one("pool-night-wide", "", 1100, 1672, 1672, 941, "(max-width:760px) 290vw, 100vw", "night")}
+<div class="over"><h2>{t("evening")}</h2><div class="ctl"><label for="at"><span>{t("at")}</span><output id="at-out" for="at"></output></label><input type="range" id="at" min="960" max="1290" step="15" value="1065"></div></div></div>
+<div class="round"><div class="bar" role="group" aria-label="{t("steps")}">{bars}</div>
+<div class="step"><div aria-live="polite"><h3 id="s-title"></h3><p id="s-text"></p><p class="src" id="s-src"></p></div><div>{mini_svg("where", False)}<p class="src" id="ends"></p></div></div>
+<div class="opts"><button type="button" class="btn wood play">{t("play")}</button><label class="check"><input type="checkbox" id="first"><span>{t("first")}</span></label><div class="stepper"><span>{t("cool")}</span><button type="button" class="less" aria-label="{t("less")}">−</button><output id="cool"></output><button type="button" class="more" aria-label="{t("more")}">+</button></div></div>
+<p class="src care">{W["care"][i]}</p></div></section>''')
+    out.append(f'''</main>
+<footer class="foot">{lines_svg()}<h2>{t("foot")}</h2><div class="go"><a class="btn" href="{docs}">{t("open-lib")}</a><a href="{docs}#files">{t("files")}</a><a href="{"index-th.html" if L == "en" else "index.html"}" lang="{"th" if L == "en" else "en"}">{"อ่านภาษาไทย" if L == "en" else "Read in English"}</a></div>
+<p class="small">{t("true")}</p><p class="small">{t("basis")}</p></footer>''')
+    words = {k: W[k][i] for k in ("dry", "steam", "again", "cm", "min", "duck", "ends", "play", "stop")}
+    words["steps"] = [{k: s[k][i] for k in ("title", "text", "src", "first", "src1") if k in s} for s in STEPS]
+    out.append(f'<script type="application/json" id="words">{json.dumps(words, ensure_ascii=False).replace("</", "<\\/")}</script>\n<script defer src="assets/walk.js"></script>\n<script defer src="assets/suite.js"></script>\n</body>\n</html>\n')
+    return "\n".join(out)
+
+
+if __name__ == "__main__":
+    (ROOT / "index.html").write_text(home("en")); (ROOT / "index-th.html").write_text(home("th"))
+    try:
+        from library import page
+        (ROOT / "docs.html").write_text(page("en", head)); (ROOT / "docs-th.html").write_text(page("th", head))
+    except ModuleNotFoundError as err:
+        print("library not written:", err)
+    if len(sys.argv) > 1:
+        out = pathlib.Path(sys.argv[1]); shutil.rmtree(out, ignore_errors=True)
+        # names with a space cannot be published; both files also exist under a name without one
+        shutil.copytree(ROOT, out, ignore=shutil.ignore_patterns(".git", "build", "docs", "CLAUDE.md", "__pycache__", ".DS_Store", "* *"))
+    print("pages written")

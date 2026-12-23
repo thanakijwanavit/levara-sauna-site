@@ -2,456 +2,208 @@
 <html lang="th">
 <head>
 <script>if (location.hostname.endsWith("github.io")) location.replace("https://levara-sauna.tenxor.sh" + (location.pathname.replace(/^\/levara-sauna-site(?=\/|$)/, "") || "/") + location.search + location.hash)</script>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>เอกสารออกแบบ — เลวารา ซาวน่า</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Noto+Sans+Thai:wght@300;400;500&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg-dark: #1a1512;
-            --bg-warm: #2d2420;
-            --accent-copper: #c17f59;
-            --accent-gold: #d4a574;
-            --text-light: #f5f0eb;
-            --text-muted: #a89a8c;
-        }
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            font-family: 'Noto Sans Thai', 'Outfit', sans-serif;
-            background: var(--bg-dark);
-            color: var(--text-light);
-            line-height: 1.8;
-            font-weight: 300;
-            min-height: 100vh;
-        }
-        nav {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            padding: 1.5rem 3rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            z-index: 100;
-            background: rgba(26,21,18,0.95);
-        }
-        .logo {
-            font-family: 'Cormorant Garamond', serif;
-            font-size: 1.5rem;
-            font-weight: 400;
-            letter-spacing: 0.1em;
-            color: var(--accent-gold);
-            text-decoration: none;
-        }
-        .nav-links {
-            display: flex;
-            gap: 2rem;
-            list-style: none;
-            align-items: center;
-        }
-        .nav-links a {
-            color: var(--text-muted);
-            text-decoration: none;
-            font-size: 0.9rem;
-            transition: color 0.3s ease;
-        }
-        .nav-links a:hover { color: var(--accent-copper); }
-        .lang-switch {
-            background: var(--accent-copper);
-            color: var(--bg-dark) !important;
-            padding: 0.4rem 0.8rem;
-            border-radius: 4px;
-            font-weight: 500;
-        }
-        .lang-switch:hover {
-            background: var(--accent-gold);
-        }
-        
-        main {
-            max-width: 1000px;
-            margin: 0 auto;
-            padding: 8rem 2rem 4rem;
-        }
-        h1 {
-            font-family: 'Noto Sans Thai', sans-serif;
-            font-size: 2.5rem;
-            font-weight: 500;
-            margin-bottom: 0.5rem;
-        }
-        .subtitle {
-            color: var(--text-muted);
-            margin-bottom: 3rem;
-        }
-        .section {
-            margin-bottom: 3rem;
-        }
-        .section h2 {
-            font-family: 'Noto Sans Thai', sans-serif;
-            font-size: 1.5rem;
-            font-weight: 500;
-            color: var(--accent-gold);
-            margin-bottom: 1rem;
-            padding-bottom: 0.5rem;
-            border-bottom: 1px solid rgba(193,127,89,0.3);
-        }
-        .doc-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: 1rem;
-        }
-        .doc-card {
-            background: var(--bg-warm);
-            border: 1px solid rgba(193,127,89,0.2);
-            border-radius: 8px;
-            padding: 1.25rem;
-            transition: all 0.3s ease;
-        }
-        .doc-card:hover {
-            border-color: var(--accent-copper);
-            transform: translateY(-2px);
-        }
-        .doc-card h3 {
-            font-size: 1rem;
-            font-weight: 400;
-            margin-bottom: 0.5rem;
-        }
-        .doc-card p {
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            margin-bottom: 1rem;
-        }
-        .doc-links {
-            display: flex;
-            gap: 0.75rem;
-            flex-wrap: wrap;
-        }
-        .doc-links a {
-            font-size: 0.8rem;
-            color: var(--accent-copper);
-            text-decoration: none;
-            padding: 0.4rem 0.8rem;
-            border: 1px solid var(--accent-copper);
-            border-radius: 4px;
-            transition: all 0.2s ease;
-        }
-        .doc-links a:hover {
-            background: var(--accent-copper);
-            color: var(--bg-dark);
-        }
-        .doc-links a.primary {
-            background: var(--accent-copper);
-            color: var(--bg-dark);
-        }
-        .doc-links a.primary:hover {
-            background: var(--accent-gold);
-        }
-        footer {
-            text-align: center;
-            padding: 3rem;
-            color: var(--text-muted);
-            font-size: 0.85rem;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>แบบก่อสร้างและเอกสารของห้องซาวน่าเลวารา</title>
+<meta name="description" content="ผัง รูปตัด ตาราง ข้อกำหนด และไฟล์ PDF ของห้องซาวน่าเลวารา ขยายดูแบบได้">
+<link rel="canonical" href="https://levara-sauna.tenxor.sh/docs-th.html">
+<link rel="alternate" hreflang="en" href="https://levara-sauna.tenxor.sh/docs.html">
+<link rel="alternate" hreflang="th" href="https://levara-sauna.tenxor.sh/docs-th.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="แบบก่อสร้างและเอกสารของห้องซาวน่าเลวารา">
+<meta property="og:description" content="ผัง รูปตัด ตาราง ข้อกำหนด และไฟล์ PDF ของห้องซาวน่าเลวารา ขยายดูแบบได้">
+<meta property="og:url" content="https://levara-sauna.tenxor.sh/docs-th.html">
+<meta property="og:image" content="https://levara-sauna.tenxor.sh/assets/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#120c09">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/anuphan-thai.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+<script>document.documentElement.classList.add("js")</script>
+<script defer src="assets/appearance/config.js"></script>
+<script defer src="assets/appearance/launcher.js"></script>
+<link rel="stylesheet" href="assets/library.css">
 </head>
-<body>
-    <nav>
-        <a href="index-th.html" class="logo">LEVARA</a>
-        <ul class="nav-links">
-            <li><a href="index-th.html">หน้าหลัก</a></li>
-            <li><a href="docs-th.html">เอกสาร</a></li>
-            <li><a href="docs.html" class="lang-switch">English</a></li>
-        </ul>
-    </nav>
 
-    <main>
-        <h1>เอกสารออกแบบ</h1>
-        <p class="subtitle">เอกสารโครงการทั้งหมดสำหรับซาวน่าสองห้องวิวสระว่ายน้ำ</p>
-
-        <div class="section">
-            <h2>ภาพรวมโครงการ</h2>
-            <div class="doc-grid">
-                <div class="doc-card">
-                    <h3>ข้อกำหนดการออกแบบ v1.0</h3>
-                    <p>ข้อกำหนดและความต้องการโครงการทั้งหมด</p>
-                    <div class="doc-links">
-                        <a href="pool-view-dual-sauna-suite-design-specs.md" class="primary">ดู</a>
-                        <a href="pool-view-dual-sauna-suite-design-specs.md" download>ดาวน์โหลด</a>
-                    </div>
-                </div>
-                <div class="doc-card">
-                    <h3>เกณฑ์การตรวจรับ</h3>
-                    <p>ข้อกำหนดการตรวจสอบประสิทธิภาพ</p>
-                    <div class="doc-links">
-                        <a href="acceptance-criteria.md" class="primary">ดู</a>
-                        <a href="acceptance-criteria.md" download>ดาวน์โหลด</a>
-                    </div>
-                </div>
-                <div class="doc-card">
-                    <h3>รายการตรวจสอบการส่งมอบ</h3>
-                    <p>การติดตามงานส่งมอบของผู้รับเหมา</p>
-                    <div class="doc-links">
-                        <a href="deliverables-checklist.md" class="primary">ดู</a>
-                        <a href="deliverables-checklist.md" download>ดาวน์โหลด</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="section">
-            <h2>แบบก่อสร้าง</h2>
-            <div class="doc-grid">
-                <div class="doc-card">
-                    <h3>แบบผังพื้น</h3>
-                    <p>แบบเลย์เอาต์พร้อมขนาดและการจัดห้อง</p>
-                    <div class="doc-links">
-                        <a href="drawings/floor-plan-draft.svg" class="primary">ดู</a>
-                        <a href="drawings/floor-plan-draft.svg" download>ดาวน์โหลด SVG</a>
-                    </div>
-                </div>
-                <div class="doc-card">
-                    <h3>รูปตัด A-A</h3>
-                    <p>รูปตัดขวางผ่านซาวน่าไฟฟ้า</p>
-                    <div class="doc-links">
-                        <a href="drawings/section-AA-draft.svg" class="primary">ดู</a>
-                        <a href="drawings/section-AA-draft.svg" download>ดาวน์โหลด SVG</a>
-                    </div>
-                </div>
-                <div class="doc-card">
-                    <h3>รูปด้านภายใน</h3>
-                    <p>มุมมองผนังพร้อมม้านั่งและเครื่องทำความร้อน</p>
-                    <div class="doc-links">
-                        <a href="drawings/interior-elevation-draft.svg" class="primary">ดู</a>
-                        <a href="drawings/interior-elevation-draft.svg" download>ดาวน์โหลด SVG</a>
-                    </div>
-                </div>
-                <div class="doc-card">
-                    <h3>ภาพ Isometric</h3>
-                    <p>ภาพ 3 มิติของห้องชุด</p>
-                    <div class="doc-links">
-                        <a href="drawings/isometric-concept.svg" class="primary">ดู</a>
-                        <a href="drawings/isometric-concept.svg" download>ดาวน์โหลด SVG</a>
-                    </div>
-                </div>
-                <div class="doc-card">
-                    <h3>ภาพ Render จาก Figma</h3>
-                    <p>แบบผังพื้น 3 มิติจาก Figma</p>
-                    <div class="doc-links">
-                        <a href="floor-plans/IMG_0267.jpg" class="primary">ดู</a>
-                        <a href="floor-plans/IMG_0267.jpg" download>ดาวน์โหลด JPG</a>
-                    </div>
-                </div>
-                <div class="doc-card">
-                    <h3>ซาวน่า v4 (Room Planner)</h3>
-                    <p>แบบผังพื้นล่าสุดพร้อมขนาดและรายการซื้อ</p>
-                    <div class="doc-links">
-                        <a href="drawings/sauna%20v4.pdf" class="primary">ดู PDF</a>
-                        <a href="drawings/sauna%20v4.pdf" download>ดาวน์โหลด PDF</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="section">
-            <h2>ข้อกำหนดวัสดุ</h2>
-            <div class="doc-grid">
-                <div class="doc-card">
-                    <h3>สเปควัสดุห้องซาวน่า v2</h3>
-                    <p>รายการวัสดุทั้งหมดพร้อมลิงก์ร้านค้าไทย (SCG, M.T.K. WOOD, ฯลฯ)</p>
-                    <div class="doc-links">
-                        <a href="specifications/sauna-materials-spec-th-v2.pdf" class="primary">ดู PDF</a>
-                        <a href="specifications/sauna-materials-spec-th-v2.pdf" download>ดาวน์โหลด PDF</a>
-                    </div>
-                </div>
-                <div class="doc-card">
-                    <h3>ข้อกำหนดวัสดุซาวน่า v1</h3>
-                    <p>รายการวัสดุเวอร์ชันก่อนหน้า</p>
-                    <div class="doc-links">
-                        <a href="specifications/sauna-materials-spec.pdf" class="primary">ดู PDF</a>
-                        <a href="specifications/sauna-materials-spec.pdf" download>ดาวน์โหลด PDF</a>
-                    </div>
-                </div>
-                <div class="doc-card">
-                    <h3>ไม้ฮิโนกิ</h3>
-                    <p>ข้อกำหนดชนิดไม้และการตกแต่ง</p>
-                    <div class="doc-links">
-                        <a href="specifications/hinoki-wood-spec.md" class="primary">ดู</a>
-                        <a href="specifications/hinoki-wood-spec.md" download>ดาวน์โหลด</a>
-                    </div>
-                </div>
-                <div class="doc-card">
-                    <h3>โครงสร้างผนัง</h3>
-                    <p>รายละเอียดฉนวนและแผ่นกันความชื้น</p>
-                    <div class="doc-links">
-                        <a href="specifications/wall-assembly-spec.md" class="primary">ดู</a>
-                        <a href="specifications/wall-assembly-spec.md" download>ดาวน์โหลด</a>
-                    </div>
-                </div>
-                <div class="doc-card">
-                    <h3>ระบบระบายอากาศ</h3>
-                    <p>ข้อกำหนดการไหลเวียนอากาศแต่ละห้อง</p>
-                    <div class="doc-links">
-                        <a href="specifications/ventilation-spec.md" class="primary">ดู</a>
-                        <a href="specifications/ventilation-spec.md" download>ดาวน์โหลด</a>
-                    </div>
-                </div>
-                <div class="doc-card">
-                    <h3>ระบบไฟฟ้า</h3>
-                    <p>ไฟฟ้า ระบบควบคุม และแสงสว่าง</p>
-                    <div class="doc-links">
-                        <a href="specifications/electrical-spec.md" class="primary">ดู</a>
-                        <a href="specifications/electrical-spec.md" download>ดาวน์โหลด</a>
-                    </div>
-                </div>
-                <div class="doc-card">
-                    <h3>ประตู</h3>
-                    <p>ข้อกำหนดประตูซาวน่า</p>
-                    <div class="doc-links">
-                        <a href="specifications/door-spec.md" class="primary">ดู</a>
-                        <a href="specifications/door-spec.md" download>ดาวน์โหลด</a>
-                    </div>
-                </div>
-                <div class="doc-card">
-                    <h3>พื้น</h3>
-                    <p>วัสดุพื้นและระบบระบายน้ำ</p>
-                    <div class="doc-links">
-                        <a href="specifications/floor-spec.md" class="primary">ดู</a>
-                        <a href="specifications/floor-spec.md" download>ดาวน์โหลด</a>
-                    </div>
-                </div>
-                <div class="doc-card">
-                    <h3>หน้าต่าง / กระจก</h3>
-                    <p>ข้อกำหนดกระจกพื้นวิวสระว่ายน้ำ</p>
-                    <div class="doc-links">
-                        <a href="specifications/window-spec.md" class="primary">ดู</a>
-                        <a href="specifications/window-spec.md" download>ดาวน์โหลด</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="section">
-            <h2>ตารางรายการ</h2>
-            <div class="doc-grid">
-                <div class="doc-card">
-                    <h3>ตารางห้อง</h3>
-                    <p>ขนาดห้องและคุณสมบัติ</p>
-                    <div class="doc-links">
-                        <a href="schedules/room-schedule.md" class="primary">ดู</a>
-                        <a href="schedules/room-schedule.md" download>ดาวน์โหลด</a>
-                    </div>
-                </div>
-                <div class="doc-card">
-                    <h3>ตารางวัสดุ</h3>
-                    <p>วัสดุทั้งหมดพร้อมปริมาณ</p>
-                    <div class="doc-links">
-                        <a href="schedules/material-schedule.md" class="primary">ดู</a>
-                        <a href="schedules/material-schedule.md" download>ดาวน์โหลด</a>
-                    </div>
-                </div>
-                <div class="doc-card">
-                    <h3>ตารางอุปกรณ์</h3>
-                    <p>เครื่องทำความร้อน ระบบควบคุม ระบายอากาศ</p>
-                    <div class="doc-links">
-                        <a href="schedules/equipment-schedule.md" class="primary">ดู</a>
-                        <a href="schedules/equipment-schedule.md" download>ดาวน์โหลด</a>
-                    </div>
-                </div>
-                <div class="doc-card">
-                    <h3>ตารางประตู</h3>
-                    <p>ชนิดประตูและอุปกรณ์</p>
-                    <div class="doc-links">
-                        <a href="schedules/door-schedule.md" class="primary">ดู</a>
-                        <a href="schedules/door-schedule.md" download>ดาวน์โหลด</a>
-                    </div>
-                </div>
-                <div class="doc-card">
-                    <h3>ตารางวัสดุตกแต่ง</h3>
-                    <p>วัสดุตกแต่งพื้นผิวแต่ละห้อง</p>
-                    <div class="doc-links">
-                        <a href="schedules/finish-schedule.md" class="primary">ดู</a>
-                        <a href="schedules/finish-schedule.md" download>ดาวน์โหลด</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="section">
-            <h2>การคำนวณ</h2>
-            <div class="doc-grid">
-                <div class="doc-card">
-                    <h3>การคำนวณขนาดเครื่องทำความร้อน</h3>
-                    <p>การคำนวณกำลังไฟสำหรับซาวน่าทั้งสองห้อง</p>
-                    <div class="doc-links">
-                        <a href="calculations/heater-sizing.md" class="primary">ดู</a>
-                        <a href="calculations/heater-sizing.md" download>ดาวน์โหลด</a>
-                    </div>
-                </div>
-                <div class="doc-card">
-                    <h3>เปรียบเทียบราคากระจก</h3>
-                    <p>ราคากระจกอากาศ vs อาร์กอน (ตลาดไทย)</p>
-                    <div class="doc-links">
-                        <a href="calculations/glass-cost-comparison.md" class="primary">ดู</a>
-                        <a href="calculations/glass-cost-comparison.md" download>ดาวน์โหลด</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="section">
-            <h2>ร้านค้าวัสดุก่อสร้างในไทย</h2>
-            <div class="doc-grid">
-                <div class="doc-card">
-                    <h3>HomePro</h3>
-                    <p>วัสดุก่อสร้างครบวงจร</p>
-                    <div class="doc-links">
-                        <a href="https://www.homepro.co.th" target="_blank" class="primary">เปิดเว็บไซต์</a>
-                    </div>
-                </div>
-                <div class="doc-card">
-                    <h3>Thai Watsadu</h3>
-                    <p>วัสดุก่อสร้างราคาประหยัด</p>
-                    <div class="doc-links">
-                        <a href="https://www.thaiwatsadu.com" target="_blank" class="primary">เปิดเว็บไซต์</a>
-                    </div>
-                </div>
-                <div class="doc-card">
-                    <h3>Global House</h3>
-                    <p>วัสดุก่อสร้างทั่วประเทศ</p>
-                    <div class="doc-links">
-                        <a href="https://www.globalhouse.co.th" target="_blank" class="primary">เปิดเว็บไซต์</a>
-                    </div>
-                </div>
-                <div class="doc-card">
-                    <h3>SCG Building Materials</h3>
-                    <p>ฉนวนและวัสดุก่อสร้าง</p>
-                    <div class="doc-links">
-                        <a href="https://www.scgbuildingmaterials.com" target="_blank" class="primary">เปิดเว็บไซต์</a>
-                    </div>
-                </div>
-                <div class="doc-card">
-                    <h3>Lazada Thailand</h3>
-                    <p>อุปกรณ์ซาวน่านำเข้า</p>
-                    <div class="doc-links">
-                        <a href="https://www.lazada.co.th" target="_blank" class="primary">เปิดเว็บไซต์</a>
-                    </div>
-                </div>
-                <div class="doc-card">
-                    <h3>Shopee Thailand</h3>
-                    <p>อุปกรณ์ซาวน่านำเข้า</p>
-                    <div class="doc-links">
-                        <a href="https://www.shopee.co.th" target="_blank" class="primary">เปิดเว็บไซต์</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </main>
-
-    <footer>
-        <p>เลวารา ซาวน่า — โครงการซาวน่าสองห้องวิวสระว่ายน้ำ</p>
-        <p style="margin-top: 0.5rem; opacity: 0.6;">© 2568 โครงการเลวารา</p>
-    </footer>
+<body class="lib">
+<a class="skip" href="#drawings">ข้ามไปที่แบบ</a>
+<header class="bar-top"><a class="mark" href="index-th.html">ห้องซาวน่าเลวารา</a><nav aria-label="ในหน้านี้"><a href="index-th.html">เดินชม</a><a href="docs.html" lang="en" hreflang="en">English</a></nav></header>
+<main>
+<div class="lead"><h1>แบบก่อสร้างและเอกสาร</h1><div><p>ที่นี่มีแบบสองรุ่น หน้าแรกแสดง <strong>v1.0</strong> ขนาด 2.95 × 4.62 เมตร กรุไม้ฮิโนกิ ส่วนแบบศึกษารุ่นหลัง <strong>v4</strong> จาก Room Planner มีขนาด 5.70 × 4.00 เมตร พื้นไม้เบิร์ช แต่ละตารางบอกไว้ว่าเป็นของรุ่นใด</p><ul class="jump"><li><a href="#drawings">แบบ</a></li><li><a href="#core">ตัวเลขของรุ่น 1.0</a></li><li><a href="#docs">เอกสาร</a></li><li><a href="#files">ไฟล์ PDF</a></li></ul></div></div>
+<section id="drawings" class="wall"><h2>แบบ</h2><p class="hint">แตะแบบเพื่อขยาย</p><figure><button type="button" class="open" data-src="drawings/floor-plan-draft.svg" data-w="800" data-h="600" data-name="ผังพื้น แบบร่าง v1.0"><img src="drawings/floor-plan-draft.svg" width="800" height="600" alt="ผังพื้น แบบร่าง v1.0" loading="lazy" decoding="async"></button><figcaption><strong>ผังพื้น แบบร่าง v1.0</strong> แสดงลำดับของห้อง สัดส่วนยังไม่ตรง ให้ยึดตัวเลขเป็นหลัก</figcaption></figure><figure><button type="button" class="open" data-src="drawings/section-AA-draft.svg" data-w="800" data-h="500" data-name="รูปตัด A-A แบบร่าง v1.0"><img src="drawings/section-AA-draft.svg" width="800" height="500" alt="รูปตัด A-A แบบร่าง v1.0" loading="lazy" decoding="async"></button><figcaption><strong>รูปตัด A-A แบบร่าง v1.0</strong> ตัดผ่านซาวน่าไฟฟ้า เห็นฝ้าลดระดับ</figcaption></figure><figure><button type="button" class="open" data-src="drawings/interior-elevation-draft.svg" data-w="800" data-h="600" data-name="รูปด้านภายใน แบบร่าง v1.0"><img src="drawings/interior-elevation-draft.svg" width="800" height="600" alt="รูปด้านภายใน แบบร่าง v1.0" loading="lazy" decoding="async"></button><figcaption><strong>รูปด้านภายใน แบบร่าง v1.0</strong> ม้านั่ง พนักพิง แผงอินฟราเรด และเตาบนผนัง</figcaption></figure><figure><button type="button" class="open" data-src="drawings/isometric-concept.svg" data-w="900" data-h="700" data-name="ภาพไอโซเมตริก แนวคิด v1.0"><img src="drawings/isometric-concept.svg" width="900" height="700" alt="ภาพไอโซเมตริก แนวคิด v1.0" loading="lazy" decoding="async"></button><figcaption><strong>ภาพไอโซเมตริก แนวคิด v1.0</strong> เห็นสามห้องจากด้านบน</figcaption></figure><figure><button type="button" class="open" data-src="floor-plans/sauna4.jpg" data-w="2442" data-h="1454" data-name="แบบศึกษา Room Planner v4"><img src="floor-plans/sauna4.jpg" width="2442" height="1454" alt="แบบศึกษา Room Planner v4" loading="lazy" decoding="async"></button><figcaption><strong>แบบศึกษา Room Planner v4</strong> แบบศึกษารุ่นหลัง ขนาดห้องต่างออกไป</figcaption></figure><figure><button type="button" class="open" data-src="floor-plans/sauna3.jpg" data-w="2182" data-h="1323" data-name="แบบศึกษา Room Planner v3"><img src="floor-plans/sauna3.jpg" width="2182" height="1323" alt="แบบศึกษา Room Planner v3" loading="lazy" decoding="async"></button><figcaption><strong>แบบศึกษา Room Planner v3</strong> รุ่นก่อนหน้า v4</figcaption></figure><figure><button type="button" class="open" data-src="floor-plans/sauna5.jpg" data-w="1536" data-h="1024" data-name="ภาพศึกษา"><img src="floor-plans/sauna5.jpg" width="1536" height="1024" alt="ภาพศึกษา" loading="lazy" decoding="async"></button><figcaption><strong>ภาพศึกษา</strong> จากแบบศึกษารุ่นหลัง</figcaption></figure><figure><button type="button" class="open" data-src="floor-plans/IMG_0267.jpg" data-w="2238" data-h="1377" data-name="ผังพื้นจาก Figma"><img src="floor-plans/IMG_0267.jpg" width="2238" height="1377" alt="ผังพื้นจาก Figma" loading="lazy" decoding="async"></button><figcaption><strong>ผังพื้นจาก Figma</strong> ผังแบบเรนเดอร์ มีกระจกที่ระดับพื้น</figcaption></figure><figure><button type="button" class="open" data-src="floor-plans/exhaust.png" data-w="1496" data-h="1168" data-name="ทางลมเข้าและออก"><img src="floor-plans/exhaust.png" width="1496" height="1168" alt="ทางลมเข้าและออก" loading="lazy" decoding="async"></button><figcaption><strong>ทางลมเข้าและออก</strong> ตำแหน่งที่อากาศเข้าใกล้เตาและออกจากห้อง</figcaption></figure><figure><button type="button" class="open" data-src="floor-plans/steam-room-1.jpg" data-w="612" data-h="792" data-name="แบบศึกษาห้องสตีม"><img src="floor-plans/steam-room-1.jpg" width="612" height="792" alt="แบบศึกษาห้องสตีม" loading="lazy" decoding="async"></button><figcaption><strong>แบบศึกษาห้องสตีม</strong> แบบศึกษาแยกต่างหาก ไม่ใช่ส่วนหนึ่งของห้องซาวน่านี้</figcaption></figure></section>
+<section id="core" class="core"><h2>ตัวเลขของรุ่น 1.0</h2><div class="wide big" role="region" tabindex="0" aria-label="ตาราง เลื่อนด้านข้างได้"><table><thead><tr><th scope=col></th><th scope=col>โถง</th><th scope=col>ห้องอินฟราเรด</th><th scope=col>ห้องร้อน</th></tr></thead><tbody><tr><th scope="row">ขนาดภายใน</th><td>1.05 × 4.62 ม.</td><td>1.90 × 2.31 ม.</td><td>1.90 × 2.31 ม.</td></tr><tr><th scope="row">ความสูง</th><td>3.50 ม.</td><td>2.2 ถึง 2.3 ม. ฝ้าลดระดับ</td><td>2.2 ถึง 2.3 ม. ฝ้าลดระดับ</td></tr><tr><th scope="row">อุณหภูมิ</th><td>ไม่ทำความร้อน</td><td>45 ถึง 60 °C เป้าหมาย 55 °C</td><td>75 ถึง 90 °C เป้าหมาย 85 °C</td></tr><tr><th scope="row">ความร้อน</th><td>ไม่มี</td><td>แผงอินฟราเรด 2.5 ถึง 3.0 กิโลวัตต์</td><td>เตาไฟฟ้าพร้อมหิน 8 ถึง 10 กิโลวัตต์</td></tr><tr><th scope="row">ม้านั่ง</th><td>หนึ่งตัวหันหาหน้าต่าง (ทางเลือก)</td><td>รูปตัวแอล ที่นั่งสูง 450 มม.</td><td>รูปตัวแอล ที่นั่งสูง 450 มม. ชั้นบนเป็นทางเลือก</td></tr><tr><th scope="row">จำนวนคน</th><td>ไม่กำหนด</td><td>4 ถึง 5</td><td>4 ถึง 5</td></tr><tr><th scope="row">ประตู</th><td>D1 ไปห้องอินฟราเรด D2 ไปห้องร้อน D4 ทางเข้า</td><td>D1, D3</td><td>D2, D3</td></tr><tr><th scope="row">ผนัง</th><td>กรุไม้ด้านที่ติดซาวน่า</td><td>แผ่นไม้ฮิโนกิ 12 ถึง 15 มม.</td><td>แผ่นไม้ฮิโนกิ 12 ถึง 15 มม.</td></tr><tr><th scope="row">พื้น</th><td>กระเบื้องหรือไมโครซีเมนต์ รางระบายน้ำ</td><td>กระเบื้องกันลื่น ระแนงไม้ยกออกได้</td><td>กระเบื้องกันลื่น ระแนงไม้ยกออกได้</td></tr></tbody></table></div></section>
+<section id="docs" class="docs"><div class="side"><h2>เอกสาร</h2><p class="hint">เปิดอ่านตารางได้ที่หน้านี้</p></div><div><details><summary><span>วัสดุห้องซาวน่า ภาษาไทย รุ่นที่สอง</span><em>รุ่น 1.0</em></summary><div class="doc"><p>แนวทาง: <strong>โครง/พื้น = ไม้วิศวกรรม</strong> และ <strong>ผิวด้านใน (ผนัง/ฝ้า/ม้านั่ง) = ไม้จริง</strong> + <strong>ฉนวนใยแก้ว</strong> + <strong>แผ่นฟอยล์อลูมิเนียมกันไอ (Sauna Foil/Vapor Barrier)</strong></p>
+<h4>1) วัสดุ "ลายไม้" ที่ไม่ใช่ไม้ (เลือก 2 อย่าง)</h4>
+<ul><li><strong>ตัวเลือก 1: พื้น SPC ลายไม้ (Stone Plastic Composite)</strong> — SCG HOME: https://www.scghome.com/products/subcategory/spc_flooring</li><li><strong>ตัวเลือก 2: ไม้สังเคราะห์ไฟเบอร์ซีเมนต์ลายไม้ (เช่น ไม้ระแนง/ไม้พื้นลายไม้)</strong> — SCG Smart Living</li></ul>
+<h4>2) พื้น (กำหนดให้เป็นวัสดุลายไม้ที่ไม่ใช่ไม้)</h4>
+<ul><li><strong>พื้น SPC ลายไม้ (SPC Flooring)</strong>: https://www.scghome.com/products/subcategory/spc_flooring</li><li><strong>ไฟเบอร์ซีเมนต์ลายไม้ (ใช้เป็นพื้น/ตกแต่งตามสเปคสินค้า)</strong>: SCG Smart Living</li></ul>
+<h4>3) โครงคร่าว/ไม้สตัด (Wood Studs)</h4>
+<ul><li><strong>โรงงานผลิตไม้แปรรูป/อบแห้ง และไม้โครง (ไม้ต่อจ๊อย) — M.T.K. WOOD</strong>: https://www.mtkwood.com/</li></ul>
+<h4>4) ฉนวน (ใยแก้ว)</h4>
+<ul><li><strong>ฉนวนใยแก้ว SCG STAY COOL SMART (ผลิตจากใยแก้ว)</strong>: https://www.scghome.com/products/8852424223969</li></ul>
+<h4>5) แผ่นกันไอ/วาเปอร์บาร์เรียร์ (อลูมิเนียมฟอยล์) — เลือก 2 อย่าง</h4>
+<ul><li><strong>ตัวเลือก 1: แผ่นสะท้อนความร้อน SCG (ฟอยล์ + คราฟท์ + เส้นใยเสริมแรง)</strong>: https://www.scghome.com/products/8852422008506</li><li><strong>ตัวเลือก 2: อลูมิเนียมฟอยล์งานอุตสาหกรรม/ก่อสร้าง BAY FOIL 884 (ผู้ผลิต Bay Corporation)</strong>: https://www.bay-corporation.com/th/product/aluminium-foil-bayfoil884/bayfoil-884</li></ul>
+<h4>6) ไม้จริง (ผิวด้านใน: ผนัง/ฝ้า/ม้านั่ง) — 5 ตัวเลือก (หาได้ในไทย)</h4>
+<ul><li><strong>ไม้ฮิโนกิ (Hinoki)</strong>: https://www.thaigoodwood.com/hinoki-wood/</li><li><strong>ไม้เรดซีดาร์ (Red Cedar)</strong>: https://sauna.in.th/th/</li><li><strong>ไม้แอสเพน (Aspen) สำหรับงานซาวน่า</strong>: https://www.pool-saunacenter.com/</li><li><strong>ไม้สปรูซ (Spruce) / ไม้สำหรับซาวน่า</strong>: https://sauna.in.th/th/</li><li><strong>ไม้เทอร์โมวูด (ThermoWood/ไม้ผ่านการอบร้อน)</strong>: https://www.interwoodtimber.co.th/</li></ul>
+<h4>สรุปร้านค้า/แหล่งซื้อในประเทศไทย</h4>
+<div class="wide " role="region" tabindex="0" aria-label="Table, scrolls sideways"><table><thead><tr><th scope=col>หมวด</th><th scope=col>ร้านค้า/ผู้ผลิต</th><th scope=col>เว็บไซต์</th></tr></thead><tbody><tr><th scope="row">พื้น SPC ลายไม้</th><td>SCG HOME</td><td>scghome.com</td></tr><tr><th scope="row">ไม้สังเคราะห์ไฟเบอร์ซีเมนต์</th><td>SCG Smart Living</td><td>scgsmartliving.com</td></tr><tr><th scope="row">ไม้โครง/ไม้แปรรูป</th><td>M.T.K. WOOD</td><td>mtkwood.com</td></tr><tr><th scope="row">ฉนวนใยแก้ว</th><td>SCG HOME</td><td>scghome.com</td></tr><tr><th scope="row">แผ่นสะท้อนความร้อน</th><td>SCG HOME</td><td>scghome.com</td></tr><tr><th scope="row">อลูมิเนียมฟอยล์อุตสาหกรรม</th><td>Bay Corporation</td><td>bay-corporation.com</td></tr><tr><th scope="row">ไม้ฮิโนกิ</th><td>Thai Good Wood</td><td>thaigoodwood.com</td></tr><tr><th scope="row">ไม้ซาวน่า (Red Cedar, Spruce)</th><td>Sauna.in.th</td><td>sauna.in.th</td></tr><tr><th scope="row">ไม้ Abachi/Aspen</th><td>Pool Sauna Center</td><td>pool-saunacenter.com</td></tr><tr><th scope="row">ไม้เทอร์โมวูด</th><td>Interwood Timber</td><td>interwoodtimber.co.th</td></tr></tbody></table></div><p><a href="specifications/sauna-materials-spec-th-v2.md">ดาวน์โหลดต้นฉบับ</a> (4 KB)</p></div></details><details><summary><span>ตารางห้อง</span><em>แบบศึกษา v4</em></summary><div class="doc"><h4>ข้อมูลห้อง (ปรับปรุง v4)</h4>
+<div class="wide " role="region" tabindex="0" aria-label="ตาราง เลื่อนด้านข้างได้"><table><thead><tr><th scope=col>ห้อง</th><th scope=col>ชื่อ</th><th scope=col>ขนาดภายใน (กว้าง×ยาว×สูง)</th><th scope=col>พื้นที่พื้น</th><th scope=col>ปริมาตร</th><th scope=col>ฝ้า</th><th scope=col>จำนวนคน</th></tr></thead><tbody><tr><th scope="row">R-01</th><td>ห้องน้ำ/ซาวน่า 1</td><td>2.62m × 3.00m × 3.00m</td><td>7.85 m²</td><td>23.6 m³</td><td>3.00m</td><td>4-5 pax</td></tr><tr><th scope="row">R-02</th><td>ห้องน้ำ/ซาวน่า 2</td><td>2.68m × 1.51m × 3.00m</td><td>4.05 m²</td><td>12.1 m³</td><td>3.00m</td><td>2-3 pax</td></tr><tr><th scope="row">R-03</th><td>โถง</td><td>2.68m × 1.29m × 3.00m</td><td>3.46 m²</td><td>10.4 m³</td><td>3.00m</td><td>ไม่มี</td></tr></tbody></table></div>
+<h4>รวมทั้งชุด</h4>
+<div class="wide " role="region" tabindex="0" aria-label="ตาราง เลื่อนด้านข้างได้"><table><thead><tr><th scope=col>รายการ</th><th scope=col>ค่า</th></tr></thead><tbody><tr><th scope="row">ขนาดภายนอก</th><td>5.70m × 4.00m</td></tr><tr><th scope="row">ปริมาตร</th><td>46.1 m³</td></tr><tr><th scope="row">พื้นที่รวมผนัง</th><td>21.4 m²</td></tr><tr><th scope="row">พื้นที่ใช้สอยสุทธิ</th><td>13.9 m²</td></tr><tr><th scope="row">พื้นที่พื้นไม่รวมผนัง</th><td>13.9 m²</td></tr><tr><th scope="row">ประตู</th><td>3</td></tr><tr><th scope="row">หน้าต่าง</th><td>2</td></tr><tr><th scope="row">จำนวนคนรวม</th><td>สูงสุด 10 คน (สบาย 8 คน)</td></tr></tbody></table></div>
+<h4>ห้อง R-01: ห้องน้ำ/ซาวน่า 1 (7.85 ตร.ม.)</h4>
+<h5>ขนาด</h5>
+<ul><li><strong>ขนาดหลัก:</strong> 2.62 × 3.00 ม.</li><li><strong>ปริมาตร:</strong> 23.6 ลบ.ม.</li><li><strong>ประตู:</strong> 1</li><li><strong>หน้าต่าง:</strong> 1 (5.89 ตร.ม.)</li></ul>
+<h5>แยกพื้นที่</h5>
+<div class="wide " role="region" tabindex="0" aria-label="ตาราง เลื่อนด้านข้างได้"><table><thead><tr><th scope=col>พื้นผิว</th><th scope=col>พื้นที่</th></tr></thead><tbody><tr><th scope="row">พื้น</th><td>7.85 m²</td></tr><tr><th scope="row">ฝ้า</th><td>7.85 m²</td></tr><tr><th scope="row">ประตู</th><td>1.89 m²</td></tr><tr><th scope="row">หน้าต่าง</th><td>5.89 m²</td></tr><tr><th scope="row">ผนัง (รวมช่องเปิด)</th><td>36.1 m²</td></tr><tr><th scope="row">ผนัง (ไม่รวมช่องเปิด)</th><td>25.9 m²</td></tr></tbody></table></div>
+<h5>วัสดุ</h5>
+<div class="wide " role="region" tabindex="0" aria-label="ตาราง เลื่อนด้านข้างได้"><table><thead><tr><th scope=col>พื้นผิว</th><th scope=col>วัสดุ</th><th scope=col>พื้นที่</th></tr></thead><tbody><tr><th scope="row">ผนัง</th><td>สีขาว</td><td>7.85 m²</td></tr><tr><th scope="row">ผนัง</th><td>แผ่นไม้แนวตั้ง</td><td>17.1 m²</td></tr><tr><th scope="row">ผนัง</th><td>ลวดลาย</td><td>3.00 m²</td></tr><tr><th scope="row">ผนัง</th><td>ไม้ซุง</td><td>1.00 m²</td></tr><tr><th scope="row">พื้น</th><td>ไม้เบิร์ชจริง</td><td>7.94 m²</td></tr><tr><th scope="row">ฝ้า</th><td>ไม้ซุง</td><td>7.85 m²</td></tr></tbody></table></div>
+<h5>อุปกรณ์</h5>
+<ul><li>เครื่องทำความร้อน Solzaima (93.3 × 87.7 ซม.) × 1</li><li>แผงไฟ LED Amazon (59.4 × 59.2 ซม.) × 1</li><li>ชิ้นส่วนโครงสร้าง (50 × 50 ซม.) × 8</li></ul>
+<h5>ประมาณราคา</h5>
+<ul><li><strong>เฟอร์นิเจอร์และของตกแต่ง:</strong> ฿94,998</li><li><strong>พื้นและผนัง:</strong> ยังไม่กำหนด</li><li><strong>รวม:</strong> ฿94,998</li></ul>
+<h4>ห้อง R-02: ห้องน้ำ/ซาวน่า 2 (4.05 ตร.ม.)</h4>
+<h5>ขนาด</h5>
+<ul><li><strong>ขนาดหลัก:</strong> 2.68 × 1.51 ม.</li><li><strong>ปริมาตร:</strong> 12.1 ลบ.ม.</li><li><strong>ประตู:</strong> 1</li><li><strong>หน้าต่าง:</strong> 0</li></ul>
+<h5>แยกพื้นที่</h5>
+<div class="wide " role="region" tabindex="0" aria-label="ตาราง เลื่อนด้านข้างได้"><table><thead><tr><th scope=col>พื้นผิว</th><th scope=col>พื้นที่</th></tr></thead><tbody><tr><th scope="row">พื้น</th><td>4.05 m²</td></tr><tr><th scope="row">ฝ้า</th><td>4.05 m²</td></tr><tr><th scope="row">ประตู</th><td>1.89 m²</td></tr><tr><th scope="row">หน้าต่าง</th><td>0.00 m²</td></tr><tr><th scope="row">ผนัง (รวมช่องเปิด)</th><td>27.6 m²</td></tr><tr><th scope="row">ผนัง (ไม่รวมช่องเปิด)</th><td>23.3 m²</td></tr></tbody></table></div>
+<h5>วัสดุ</h5>
+<div class="wide " role="region" tabindex="0" aria-label="ตาราง เลื่อนด้านข้างได้"><table><thead><tr><th scope=col>พื้นผิว</th><th scope=col>วัสดุ</th><th scope=col>พื้นที่</th></tr></thead><tbody><tr><th scope="row">ผนัง</th><td>สีขาว</td><td>18.7 m²</td></tr><tr><th scope="row">ผนัง</th><td>แผ่นไม้แนวตั้ง</td><td>4.53 m²</td></tr><tr><th scope="row">พื้น</th><td>ไม้เบิร์ชจริง</td><td>4.14 m²</td></tr><tr><th scope="row">ฝ้า</th><td>ไม้ซุง</td><td>4.05 m²</td></tr></tbody></table></div>
+<h5>อุปกรณ์</h5>
+<ul><li>เครื่องทำความร้อน Solzaima (93.3 × 87.7 ซม.) × 1</li><li>แผงไฟ LED Amazon (59.4 × 59.2 ซม.) × 2</li><li>ชิ้นส่วนโครงสร้าง (50 × 50 ซม.) × 3</li></ul>
+<h5>ประมาณราคา</h5>
+<ul><li><strong>เฟอร์นิเจอร์และของตกแต่ง:</strong> ฿95,897</li><li><strong>พื้นและผนัง:</strong> ยังไม่กำหนด</li><li><strong>รวม:</strong> ฿95,897</li></ul>
+<h4>ห้อง R-03: โถง (3.46 ตร.ม.)</h4>
+<h5>ขนาด</h5>
+<ul><li><strong>ขนาดหลัก:</strong> 2.68 × 1.29 ม.</li><li><strong>ปริมาตร:</strong> 10.4 ลบ.ม.</li><li><strong>ประตู:</strong> 3</li><li><strong>หน้าต่าง:</strong> 1 (4.93 ตร.ม.)</li></ul>
+<h5>แยกพื้นที่</h5>
+<div class="wide " role="region" tabindex="0" aria-label="ตาราง เลื่อนด้านข้างได้"><table><thead><tr><th scope=col>พื้นผิว</th><th scope=col>พื้นที่</th></tr></thead><tbody><tr><th scope="row">พื้น</th><td>3.46 m²</td></tr><tr><th scope="row">ฝ้า</th><td>3.46 m²</td></tr><tr><th scope="row">ประตู</th><td>5.67 m²</td></tr><tr><th scope="row">หน้าต่าง</th><td>4.93 m²</td></tr><tr><th scope="row">ผนัง (รวมช่องเปิด)</th><td>26.2 m²</td></tr><tr><th scope="row">ผนัง (ไม่รวมช่องเปิด)</th><td>13.2 m²</td></tr></tbody></table></div>
+<h5>วัสดุ</h5>
+<div class="wide " role="region" tabindex="0" aria-label="ตาราง เลื่อนด้านข้างได้"><table><thead><tr><th scope=col>พื้นผิว</th><th scope=col>วัสดุ</th><th scope=col>พื้นที่</th></tr></thead><tbody><tr><th scope="row">ผนัง</th><td>สีขาว</td><td>10.0 m²</td></tr><tr><th scope="row">ผนัง</th><td>แผ่นไม้แนวตั้ง</td><td>3.21 m²</td></tr><tr><th scope="row">พื้น</th><td>ไม้เบิร์ชจริง</td><td>3.73 m²</td></tr><tr><th scope="row">ฝ้า</th><td>ไม้ซุง</td><td>3.46 m²</td></tr></tbody></table></div>
+<h5>อุปกรณ์</h5>
+<ul><li>เครื่องทำความร้อน Solzaima (93.3 × 87.7 ซม.) × 1</li><li>แผงไฟ LED Amazon (59.4 × 59.2 ซม.) × 1</li><li>ชิ้นส่วนโครงสร้าง (50 × 50 ซม.) × 2</li></ul>
+<h5>ประมาณราคา</h5>
+<ul><li><strong>เฟอร์นิเจอร์และของตกแต่ง:</strong> ฿94,998</li><li><strong>พื้นและผนัง:</strong> ยังไม่กำหนด</li><li><strong>รวม:</strong> ฿94,998</li></ul>
+<h4>สรุปราคา</h4>
+<div class="wide " role="region" tabindex="0" aria-label="ตาราง เลื่อนด้านข้างได้"><table><thead><tr><th scope=col>ห้อง</th><th scope=col>เฟอร์นิเจอร์และของตกแต่ง</th><th scope=col>พื้นและผนัง</th><th scope=col>รวม</th></tr></thead><tbody><tr><th scope="row">ห้องน้ำ/ซาวน่า 1</th><td>฿94,998</td><td>ยังไม่กำหนด</td><td>฿94,998</td></tr><tr><th scope="row">ห้องน้ำ/ซาวน่า 2</th><td>฿95,897</td><td>ยังไม่กำหนด</td><td>฿95,897</td></tr><tr><th scope="row">โถง</th><td>฿94,998</td><td>ยังไม่กำหนด</td><td>฿94,998</td></tr><tr><th scope="row"><strong>รวมทั้งโครงการ</strong></th><td><strong>฿285,893</strong></td><td>ยังไม่กำหนด</td><td><strong>฿285,893</strong></td></tr></tbody></table></div>
+<p><em>ที่มา: แอป Room Planner (sauna v4.pdf)</em></p><p><a href="schedules/room-schedule.md">ดาวน์โหลดต้นฉบับ</a> (4 KB)</p></div></details><details><summary><span>ตารางวัสดุตกแต่ง</span><em>แบบศึกษา v4</em></summary><div class="doc"><h4>วัสดุตกแต่งแต่ละห้อง</h4>
+<h5>R-01: ห้องน้ำ/ซาวน่า 1 (7.85 ตร.ม.)</h5>
+<div class="wide " role="region" tabindex="0" aria-label="ตาราง เลื่อนด้านข้างได้"><table><thead><tr><th scope=col>พื้นผิว</th><th scope=col>ผิวสำเร็จ</th><th scope=col>วัสดุ</th><th scope=col>พื้นที่</th><th scope=col>หมายเหตุ</th></tr></thead><tbody><tr><th scope="row">พื้น</th><td>ไม้เบิร์ชจริง</td><td>ไม้เบิร์ชจริง</td><td>7.94 m²</td><td>เคลือบกันน้ำ</td></tr><tr><th scope="row">ผนัง</th><td>สีขาว</td><td>ทาสีหรือตกแต่งผิว</td><td>7.85 m²</td><td></td></tr><tr><th scope="row">ผนัง</th><td>แผ่นไม้</td><td>แผ่นไม้แนวตั้ง</td><td>17.1 m²</td><td>วัสดุกรุหลัก</td></tr><tr><th scope="row">ผนัง</th><td>ลวดลาย</td><td>ลวดลายเน้น</td><td>3.00 m²</td><td></td></tr><tr><th scope="row">ผนัง</th><td>ไม้ซุง</td><td>ส่วนเน้น</td><td>1.00 m²</td><td></td></tr><tr><th scope="row">ฝ้า</th><td>ไม้ซุง</td><td>ไม้ธรรมชาติ</td><td>7.85 m²</td><td></td></tr></tbody></table></div>
+<h5>R-02: ห้องน้ำ/ซาวน่า 2 (4.05 ตร.ม.)</h5>
+<div class="wide " role="region" tabindex="0" aria-label="ตาราง เลื่อนด้านข้างได้"><table><thead><tr><th scope=col>พื้นผิว</th><th scope=col>ผิวสำเร็จ</th><th scope=col>วัสดุ</th><th scope=col>พื้นที่</th><th scope=col>หมายเหตุ</th></tr></thead><tbody><tr><th scope="row">พื้น</th><td>ไม้เบิร์ชจริง</td><td>ไม้เบิร์ชจริง</td><td>4.14 m²</td><td>เคลือบกันน้ำ</td></tr><tr><th scope="row">ผนัง</th><td>สีขาว</td><td>ทาสีหรือตกแต่งผิว</td><td>18.7 m²</td><td></td></tr><tr><th scope="row">ผนัง</th><td>แผ่นไม้</td><td>แผ่นไม้แนวตั้ง</td><td>4.53 m²</td><td>วัสดุกรุส่วนเน้น</td></tr><tr><th scope="row">ฝ้า</th><td>ไม้ซุง</td><td>ไม้ธรรมชาติ</td><td>4.05 m²</td><td></td></tr></tbody></table></div>
+<h5>R-03: โถง (3.46 ตร.ม.)</h5>
+<div class="wide " role="region" tabindex="0" aria-label="ตาราง เลื่อนด้านข้างได้"><table><thead><tr><th scope=col>พื้นผิว</th><th scope=col>ผิวสำเร็จ</th><th scope=col>วัสดุ</th><th scope=col>พื้นที่</th><th scope=col>หมายเหตุ</th></tr></thead><tbody><tr><th scope="row">พื้น</th><td>ไม้เบิร์ชจริง</td><td>ไม้เบิร์ชจริง</td><td>3.73 m²</td><td>เคลือบกันน้ำ</td></tr><tr><th scope="row">ผนัง</th><td>สีขาว</td><td>ทาสีหรือตกแต่งผิว</td><td>10.0 m²</td><td></td></tr><tr><th scope="row">ผนัง</th><td>แผ่นไม้</td><td>แผ่นไม้แนวตั้ง</td><td>3.21 m²</td><td>วัสดุกรุส่วนเน้น</td></tr><tr><th scope="row">ฝ้า</th><td>ไม้ซุง</td><td>ไม้ธรรมชาติ</td><td>3.46 m²</td><td></td></tr></tbody></table></div>
+<h4>สรุปวัสดุ</h4>
+<h5>วัสดุพื้น</h5>
+<div class="wide " role="region" tabindex="0" aria-label="ตาราง เลื่อนด้านข้างได้"><table><thead><tr><th scope=col>วัสดุ</th><th scope=col>พื้นที่รวม</th><th scope=col>หน่วย</th><th scope=col>หมายเหตุ</th></tr></thead><tbody><tr><th scope="row">ไม้เบิร์ชจริง</th><td>15.81 m²</td><td>sqm</td><td>พื้นไม้เบิร์ชจริง</td></tr></tbody></table></div>
+<h5>วัสดุผนัง</h5>
+<div class="wide " role="region" tabindex="0" aria-label="ตาราง เลื่อนด้านข้างได้"><table><thead><tr><th scope=col>วัสดุ</th><th scope=col>พื้นที่รวม</th><th scope=col>หน่วย</th><th scope=col>หมายเหตุ</th></tr></thead><tbody><tr><th scope="row">สีขาว (ทาสี)</th><td>36.55 m²</td><td>sqm</td><td>ผิวเรียบ</td></tr><tr><th scope="row">แผ่นไม้แนวตั้ง</th><td>24.84 m²</td><td>sqm</td><td>กรุไม้ธรรมชาติ</td></tr><tr><th scope="row">ลวดลาย</th><td>3.00 m²</td><td>sqm</td><td>ส่วนตกแต่ง</td></tr><tr><th scope="row">ไม้ซุง</th><td>1.00 m²</td><td>sqm</td><td>จุดเน้น</td></tr></tbody></table></div>
+<h5>วัสดุฝ้า</h5>
+<div class="wide " role="region" tabindex="0" aria-label="ตาราง เลื่อนด้านข้างได้"><table><thead><tr><th scope=col>วัสดุ</th><th scope=col>พื้นที่รวม</th><th scope=col>หน่วย</th><th scope=col>หมายเหตุ</th></tr></thead><tbody><tr><th scope="row">ไม้ซุง</th><td>15.36 m²</td><td>sqm</td><td>ฝ้าไม้ธรรมชาติ</td></tr></tbody></table></div>
+<h4>ข้อกำหนดวัสดุ</h4>
+<h5>ไม้เบิร์ช (พื้น)</h5>
+<ul><li><strong>ชนิดไม้:</strong> เบิร์ชจริง</li><li><strong>ใช้กับ:</strong> พื้นทุกห้อง</li><li><strong>ผิวสำเร็จ:</strong> เคลือบกันน้ำสำหรับซาวน่าและส่วนเปียก</li><li><strong>ความชื้นไม้:</strong> 8-12% ขณะติดตั้ง</li></ul>
+<h5>แผ่นไม้แนวตั้ง</h5>
+<ul><li><strong>ใช้กับ:</strong> ผนังส่วนเน้น</li><li><strong>ผิวสำเร็จ:</strong> ธรรมชาติ เคลือบกันชื้นได้</li><li><strong>การติดตั้ง:</strong> แนวตั้ง</li></ul>
+<h5>ไม้ซุง</h5>
+<ul><li><strong>ใช้กับ:</strong> ฝ้าและผนังส่วนเน้น</li><li><strong>ผิวสำเร็จ:</strong> ธรรมชาติ ไม่เคลือบ</li><li><strong>ลักษณะ:</strong> เห็นเนื้อไม้ซุงธรรมชาติ</li></ul>
+<h5>ผนังสีขาว</h5>
+<ul><li><strong>ใช้กับ:</strong> ผนังหลัก</li><li><strong>ชนิด:</strong> ทาสีหรือผิวเรียบ</li><li><strong>ความชื้น:</strong> ใช้สีทนชื้นในส่วนเปียก</li></ul>
+<h4>ช่องเปิด</h4>
+<div class="wide " role="region" tabindex="0" aria-label="ตาราง เลื่อนด้านข้างได้"><table><thead><tr><th scope=col>ชนิด</th><th scope=col>พื้นที่รวม</th><th scope=col>จำนวน</th><th scope=col>หมายเหตุ</th></tr></thead><tbody><tr><th scope="row">ประตู</th><td>5.67 m²</td><td>3</td><td>ดูตารางประตู</td></tr><tr><th scope="row">หน้าต่าง</th><td>10.82 m²</td><td>2</td><td>กระจกบานใหญ่เห็นสระ</td></tr></tbody></table></div>
+<h4>ชุดสี</h4>
+<div class="wide " role="region" tabindex="0" aria-label="ตาราง เลื่อนด้านข้างได้"><table><thead><tr><th scope=col>ส่วนประกอบ</th><th scope=col>สีและโทน</th><th scope=col>หมายเหตุ</th></tr></thead><tbody><tr><th scope="row">พื้นไม้เบิร์ช</th><td>สีอ่อนธรรมชาติถึงน้ำผึ้ง</td><td>โทนอุ่น</td></tr><tr><th scope="row">ไม้ซุง</th><td>น้ำตาลกลางธรรมชาติ</td><td>ลักษณะของฝ้า</td></tr><tr><th scope="row">แผ่นไม้</th><td>ไม้ธรรมชาติ</td><td>เส้นแนวตั้ง</td></tr><tr><th scope="row">ผนังสีขาว</th><td>ขาวสะอาด</td><td>พื้นหลังหลัก</td></tr><tr><th scope="row">อุปกรณ์ประตู</th><td>สเตนเลสขัดด้าน</td><td>ทุกจุด</td></tr><tr><th scope="row">กระจก</th><td>ใส</td><td>หน้าต่างและประตู</td></tr></tbody></table></div>
+<p><em>ที่มา: แอป Room Planner (sauna v4.pdf)</em></p><p><a href="schedules/finish-schedule.md">ดาวน์โหลดต้นฉบับ</a> (3 KB)</p></div></details><details><summary><span>ตารางวัสดุ</span><em>แบบศึกษา v4</em></summary><div class="doc"><h4>สรุป (จาก Room Planner v4)</h4>
+<div class="wide " role="region" tabindex="0" aria-label="ตาราง เลื่อนด้านข้างได้"><table><thead><tr><th scope=col>ชนิดวัสดุ</th><th scope=col>พื้นที่รวม</th><th scope=col>หมายเหตุ</th></tr></thead><tbody><tr><th scope="row">พื้นไม้เบิร์ชจริง</th><td>15.8 m²</td><td>ทุกห้อง</td></tr><tr><th scope="row">ฝ้าไม้ซุง</th><td>15.4 m²</td><td>ทุกห้อง</td></tr><tr><th scope="row">ผนังสีขาว</th><td>36.6 m²</td><td>ทาสีหรือตกแต่งผิว</td></tr><tr><th scope="row">แผ่นไม้แนวตั้ง</th><td>24.8 m²</td><td>กรุผนัง</td></tr><tr><th scope="row">ผนังลวดลาย</th><td>3.00 m²</td><td>ส่วนเน้น</td></tr><tr><th scope="row">ผนังไม้ซุง</th><td>1.00 m²</td><td>ส่วนเน้น</td></tr><tr><th scope="row">ประตู</th><td>5.67 m²</td><td>ประตูรวม 3 บาน</td></tr><tr><th scope="row">หน้าต่าง</th><td>10.8 m²</td><td>หน้าต่างรวม 2 บาน</td></tr></tbody></table></div>
+<h4>วัสดุไม้</h4>
+<div class="wide " role="region" tabindex="0" aria-label="ตาราง เลื่อนด้านข้างได้"><table><thead><tr><th scope=col>รายการ</th><th scope=col>วัสดุ</th><th scope=col>ขนาดหรือสเปก</th><th scope=col>ตำแหน่ง</th><th scope=col>จำนวน (ประมาณ)</th><th scope=col>หมายเหตุ</th></tr></thead><tbody><tr><th scope="row">W-01</th><td>แผ่นไม้แนวตั้ง</td><td>กรุผนัง</td><td>ทุกห้อง</td><td>24.8 m²</td><td>จากสเปก v4</td></tr><tr><th scope="row">W-02</th><td>ไม้ซุง</td><td>ฝ้าและส่วนเน้น</td><td>ทุกห้อง</td><td>16.4 m²</td><td>ฝ้าและผนังส่วนเน้น</td></tr><tr><th scope="row">W-03</th><td>ไม้เบิร์ชจริง</td><td>พื้น</td><td>ทุกห้อง</td><td>15.8 m²</td><td>พื้นไม้เบิร์ชจริง</td></tr><tr><th scope="row">W-04</th><td>ไม้ฮิโนกิรางลิ้น</td><td>12-15 × 100 มม.</td><td>ทางเลือกเพิ่มเติม</td><td>ทางเลือก</td><td>เกรดไม่มีตา</td></tr><tr><th scope="row">W-05</th><td>ไม้คร่าว</td><td>20×40mm</td><td>คร่าวผนัง</td><td>ยังไม่กำหนด (เมตร)</td><td>หลังแผ่นกรุ</td></tr></tbody></table></div>
+<h4>วัสดุพื้น (แยกตามห้อง)</h4>
+<div class="wide " role="region" tabindex="0" aria-label="ตาราง เลื่อนด้านข้างได้"><table><thead><tr><th scope=col>ห้อง</th><th scope=col>วัสดุพื้น</th><th scope=col>พื้นที่</th></tr></thead><tbody><tr><th scope="row">ห้องน้ำ/ซาวน่า 1</th><td>ไม้เบิร์ชจริง</td><td>7.94 m²</td></tr><tr><th scope="row">ห้องน้ำ/ซาวน่า 2</th><td>ไม้เบิร์ชจริง</td><td>4.14 m²</td></tr><tr><th scope="row">โถง</th><td>ไม้เบิร์ชจริง</td><td>3.73 m²</td></tr><tr><th scope="row"><strong>รวม</strong></th><td></td><td><strong>15.81 m²</strong></td></tr></tbody></table></div>
+<h4>วัสดุผนัง (แยกตามห้อง)</h4>
+<div class="wide " role="region" tabindex="0" aria-label="ตาราง เลื่อนด้านข้างได้"><table><thead><tr><th scope=col>ห้อง</th><th scope=col>วัสดุ</th><th scope=col>พื้นที่</th></tr></thead><tbody><tr><th scope="row">ห้องน้ำ/ซาวน่า 1</th><td>สีขาว</td><td>7.85 m²</td></tr><tr><th scope="row">ห้องน้ำ/ซาวน่า 1</th><td>แผ่นไม้แนวตั้ง</td><td>17.1 m²</td></tr><tr><th scope="row">ห้องน้ำ/ซาวน่า 1</th><td>ลวดลาย</td><td>3.00 m²</td></tr><tr><th scope="row">ห้องน้ำ/ซาวน่า 1</th><td>ไม้ซุง</td><td>1.00 m²</td></tr><tr><th scope="row">ห้องน้ำ/ซาวน่า 2</th><td>สีขาว</td><td>18.7 m²</td></tr><tr><th scope="row">ห้องน้ำ/ซาวน่า 2</th><td>แผ่นไม้แนวตั้ง</td><td>4.53 m²</td></tr><tr><th scope="row">โถง</th><td>สีขาว</td><td>10.0 m²</td></tr><tr><th scope="row">โถง</th><td>แผ่นไม้แนวตั้ง</td><td>3.21 m²</td></tr></tbody></table></div>
+<h4>วัสดุฝ้า (แยกตามห้อง)</h4>
+<div class="wide " role="region" tabindex="0" aria-label="ตาราง เลื่อนด้านข้างได้"><table><thead><tr><th scope=col>ห้อง</th><th scope=col>วัสดุ</th><th scope=col>พื้นที่</th></tr></thead><tbody><tr><th scope="row">ห้องน้ำ/ซาวน่า 1</th><td>ไม้ซุง</td><td>7.85 m²</td></tr><tr><th scope="row">ห้องน้ำ/ซาวน่า 2</th><td>ไม้ซุง</td><td>4.05 m²</td></tr><tr><th scope="row">โถง</th><td>ไม้ซุง</td><td>3.46 m²</td></tr><tr><th scope="row"><strong>รวม</strong></th><td></td><td><strong>15.36 m²</strong></td></tr></tbody></table></div>
+<h4>ฉนวนและแผ่นกันไอน้ำ</h4>
+<div class="wide " role="region" tabindex="0" aria-label="ตาราง เลื่อนด้านข้างได้"><table><thead><tr><th scope=col>รายการ</th><th scope=col>วัสดุ</th><th scope=col>ขนาดหรือสเปก</th><th scope=col>ตำแหน่ง</th><th scope=col>จำนวน (ประมาณ)</th><th scope=col>หมายเหตุ</th></tr></thead><tbody><tr><th scope="row">I-01</th><td>ใยหิน</td><td>100 มม. R-3.5 ขึ้นไป</td><td>ผนังซาวน่า</td><td>ยังไม่กำหนด (ตร.ม.)</td><td>ไม่ติดไฟ</td></tr><tr><th scope="row">I-02</th><td>ใยหิน</td><td>100mm</td><td>ฝ้า</td><td>ยังไม่กำหนด (ตร.ม.)</td><td>ไม่ติดไฟ</td></tr><tr><th scope="row">V-01</th><td>แผ่นอะลูมิเนียมฟอยล์</td><td>ใช้กับซาวน่าได้</td><td>ทุกพื้นผิวในซาวน่า</td><td>ยังไม่กำหนด (ตร.ม.)</td><td>ต่อเนื่องทั้งผืน</td></tr><tr><th scope="row">V-02</th><td>เทปอะลูมิเนียม</td><td>กว้าง 75 มม.</td><td>รอยต่อฟอยล์</td><td>ยังไม่กำหนด (ม้วน)</td><td>ทนความร้อน</td></tr></tbody></table></div>
+<h4>กระจก</h4>
+<div class="wide " role="region" tabindex="0" aria-label="ตาราง เลื่อนด้านข้างได้"><table><thead><tr><th scope=col>รายการ</th><th scope=col>วัสดุ</th><th scope=col>ขนาดหรือสเปก</th><th scope=col>ตำแหน่ง</th><th scope=col>จำนวน</th><th scope=col>หมายเหตุ</th></tr></thead><tbody><tr><th scope="row">G-01</th><td>กระจกหน้าต่าง</td><td>กระจกสองชั้น</td><td>ห้องน้ำ/ซาวน่า 1</td><td>1</td><td>5.89 m²</td></tr><tr><th scope="row">G-02</th><td>กระจกหน้าต่าง</td><td>กระจกสองชั้น</td><td>โถง</td><td>1</td><td>4.93 m²</td></tr><tr><th scope="row">G-03</th><td>กระจกเทมเปอร์</td><td>8-10mm</td><td>ประตู (3)</td><td>3</td><td>ตามสเปกประตู</td></tr><tr><th scope="row"><strong>รวมหน้าต่าง</strong></th><td></td><td></td><td></td><td></td><td><strong>10.82 m²</strong></td></tr></tbody></table></div>
+<h5>ประมาณราคากระจก (ตลาดไทย)</h5>
+<div class="wide " role="region" tabindex="0" aria-label="ตาราง เลื่อนด้านข้างได้"><table><thead><tr><th scope=col>ทางเลือก</th><th scope=col>ราคาต่อหน่วย</th><th scope=col>รวม 10.8 ตร.ม.</th><th scope=col>หมายเหตุ</th></tr></thead><tbody><tr><th scope="row">กระจกสองชั้นเติมอากาศ</th><td>฿4,000–5,000/sqm</td><td>฿43,000–54,000</td><td><strong>แนะนำ</strong></td></tr><tr><th scope="row">กระจกสองชั้นเติมอาร์กอน</th><td>฿5,000–7,000/sqm</td><td>฿54,000–75,600</td><td>ทางเลือกเพิ่มเติม</td></tr></tbody></table></div>
+<p>รายละเอียดอยู่ในตารางเปรียบเทียบราคากระจกด้านล่าง</p>
+<h4>อุปกรณ์ประตู</h4>
+<div class="wide " role="region" tabindex="0" aria-label="ตาราง เลื่อนด้านข้างได้"><table><thead><tr><th scope=col>รายการ</th><th scope=col>วัสดุ</th><th scope=col>ขนาดหรือสเปก</th><th scope=col>ตำแหน่ง</th><th scope=col>จำนวน</th><th scope=col>หมายเหตุ</th></tr></thead><tbody><tr><th scope="row">H-01</th><td>บานพับสเตนเลส</td><td>ใช้กับซาวน่าได้</td><td>ประตู</td><td>9</td><td>บานละ 3 ตัว</td></tr><tr><th scope="row">H-02</th><td>กลอนแม่เหล็ก</td><td>ใช้กับซาวน่าได้</td><td>ประตู</td><td>3</td><td>ไม่มีกุญแจล็อก</td></tr><tr><th scope="row">H-03</th><td>มือจับประตู</td><td>ไม้หรือวัสดุนำความร้อนต่ำ</td><td>ประตู</td><td>6</td><td>ทั้งสองด้าน</td></tr><tr><th scope="row">H-04</th><td>ตัวยึดสเตนเลส</td><td>ฝังหัว</td><td>แผ่นกรุทั้งหมด</td><td>ยังไม่กำหนด</td><td>ซ่อนไว้</td></tr></tbody></table></div>
+<p><em>ที่มา: แอป Room Planner (sauna v4.pdf)</em></p><p><a href="schedules/material-schedule.md">ดาวน์โหลดต้นฉบับ</a> (4 KB)</p></div></details><details><summary><span>ตารางอุปกรณ์</span><em>แบบศึกษา v4</em></summary><div class="doc"><h4>ระบบทำความร้อน</h4>
+<div class="wide " role="region" tabindex="0" aria-label="ตาราง เลื่อนด้านข้างได้"><table><thead><tr><th scope=col>รหัส</th><th scope=col>อุปกรณ์</th><th scope=col>สเปก</th><th scope=col>ตำแหน่ง</th><th scope=col>จำนวน</th><th scope=col>ราคา (บาท)</th><th scope=col>หมายเหตุ</th></tr></thead><tbody><tr><th scope="row">EQ-01</th><td>เครื่องทำความร้อน Solzaima</td><td>93.3 × 87.7 cm</td><td>ห้องน้ำ/ซาวน่า 1</td><td>1</td><td>฿94,099</td><td>เครื่องทรงตั้ง</td></tr><tr><th scope="row">EQ-02</th><td>เครื่องทำความร้อน Solzaima</td><td>93.3 × 87.7 cm</td><td>ห้องน้ำ/ซาวน่า 2</td><td>1</td><td>฿94,099</td><td>เครื่องทรงตั้ง</td></tr><tr><th scope="row">EQ-03</th><td>เครื่องทำความร้อน Solzaima</td><td>93.3 × 87.7 cm</td><td>โถง</td><td>1</td><td>฿94,099</td><td>เครื่องทรงตั้ง</td></tr><tr><td></td><td></td><td></td><td><strong>รวมเครื่องทำความร้อน</strong></td><td><strong>3</strong></td><td><strong>฿282,297</strong></td><td></td></tr></tbody></table></div>
+<p><strong>ปรับแบบ (v4):</strong> ทั้งสามห้องใช้เครื่องทำความร้อน Solzaima (ทรงกระบอกตั้ง)</p>
+<h4>แสงสว่าง</h4>
+<div class="wide " role="region" tabindex="0" aria-label="ตาราง เลื่อนด้านข้างได้"><table><thead><tr><th scope=col>รหัส</th><th scope=col>อุปกรณ์</th><th scope=col>สเปก</th><th scope=col>ตำแหน่ง</th><th scope=col>จำนวน</th><th scope=col>ราคา (บาท)</th><th scope=col>หมายเหตุ</th></tr></thead><tbody><tr><th scope="row">EQ-04</th><td>แผงไฟ LED Amazon</td><td>59.4 × 59.2 cm</td><td>ห้องน้ำ/ซาวน่า 1</td><td>1</td><td>฿899</td><td>ติดฝ้า</td></tr><tr><th scope="row">EQ-05</th><td>แผงไฟ LED Amazon</td><td>59.4 × 59.2 cm</td><td>ห้องน้ำ/ซาวน่า 2</td><td>2</td><td>฿1,798</td><td>ติดฝ้า</td></tr><tr><th scope="row">EQ-06</th><td>แผงไฟ LED Amazon</td><td>59.4 × 59.2 cm</td><td>โถง</td><td>1</td><td>฿899</td><td>ติดฝ้า</td></tr><tr><td></td><td></td><td></td><td><strong>รวมแสงสว่าง</strong></td><td><strong>4</strong></td><td><strong>฿3,596</strong></td><td></td></tr></tbody></table></div>
+<h4>ชิ้นส่วนโครงสร้าง</h4>
+<div class="wide " role="region" tabindex="0" aria-label="ตาราง เลื่อนด้านข้างได้"><table><thead><tr><th scope=col>รหัส</th><th scope=col>อุปกรณ์</th><th scope=col>สเปก</th><th scope=col>ตำแหน่ง</th><th scope=col>จำนวน</th><th scope=col>หมายเหตุ</th></tr></thead><tbody><tr><th scope="row">EQ-07</th><td>ชิ้นส่วนโครงสร้าง</td><td>50 × 50 cm</td><td>ห้องน้ำ/ซาวน่า 1</td><td>8</td><td>งานโครงสร้าง</td></tr><tr><th scope="row">EQ-08</th><td>ชิ้นส่วนโครงสร้าง</td><td>50 × 50 cm</td><td>ห้องน้ำ/ซาวน่า 2</td><td>3</td><td>งานโครงสร้าง</td></tr><tr><th scope="row">EQ-09</th><td>ชิ้นส่วนโครงสร้าง</td><td>50 × 50 cm</td><td>โถง</td><td>2</td><td>งานโครงสร้าง</td></tr><tr><td></td><td></td><td></td><td><strong>รวม</strong></td><td><strong>13</strong></td><td></td></tr></tbody></table></div>
+<h4>ชุดควบคุม</h4>
+<div class="wide " role="region" tabindex="0" aria-label="ตาราง เลื่อนด้านข้างได้"><table><thead><tr><th scope=col>รหัส</th><th scope=col>อุปกรณ์</th><th scope=col>สเปก</th><th scope=col>ตำแหน่ง</th><th scope=col>จำนวน</th><th scope=col>หมายเหตุ</th></tr></thead><tbody><tr><th scope="row">EQ-10</th><td>ชุดควบคุมซาวน่า</td><td>ดิจิทัล ตั้งเวลาและอุณหภูมิ</td><td>โถง</td><td>1</td><td>สำหรับเตาไฟฟ้า</td></tr><tr><th scope="row">EQ-11</th><td>เซนเซอร์อุณหภูมิ</td><td>ภายในห้อง ระดับศีรษะ</td><td>ซาวน่าแต่ละห้อง</td><td>2</td><td>ต่อสายเข้าชุดควบคุม</td></tr><tr><th scope="row">EQ-12</th><td>ตัวตัดไฟเมื่อร้อนเกิน</td><td>อัตโนมัติ 105 °C</td><td>ซาวน่าแต่ละห้อง</td><td>2</td><td>จำเป็นต่อความปลอดภัย</td></tr></tbody></table></div>
+<h4>ระบายอากาศ</h4>
+<div class="wide " role="region" tabindex="0" aria-label="ตาราง เลื่อนด้านข้างได้"><table><thead><tr><th scope=col>รหัส</th><th scope=col>อุปกรณ์</th><th scope=col>สเปก</th><th scope=col>ตำแหน่ง</th><th scope=col>จำนวน</th><th scope=col>หมายเหตุ</th></tr></thead><tbody><tr><th scope="row">EQ-13</th><td>ช่องลมเข้า</td><td>บานเกล็ดปรับได้ 100-150 มม.</td><td>ห้องซาวน่า (ระดับต่ำ)</td><td>2</td><td>ใกล้เตา</td></tr><tr><th scope="row">EQ-14</th><td>ช่องลมออก</td><td>บานเกล็ดปรับได้ 100-150 มม.</td><td>ห้องซาวน่า (ระดับสูง)</td><td>2</td><td>ผนังตรงข้าม</td></tr><tr><th scope="row">EQ-15</th><td>พัดลมดูดอากาศ</td><td>ลมน้อย เสียงเบา</td><td>โถง</td><td>1</td><td>ทางเลือก สำหรับความชื้น</td></tr></tbody></table></div>
+<h4>งานน้ำ (ทางเลือก)</h4>
+<div class="wide " role="region" tabindex="0" aria-label="ตาราง เลื่อนด้านข้างได้"><table><thead><tr><th scope=col>รหัส</th><th scope=col>อุปกรณ์</th><th scope=col>สเปก</th><th scope=col>ตำแหน่ง</th><th scope=col>จำนวน</th><th scope=col>หมายเหตุ</th></tr></thead><tbody><tr><th scope="row">EQ-16</th><td>ฝักบัวน้ำเย็น</td><td>ติดผนัง ขนาดเล็ก</td><td>โถง</td><td>1</td><td>ส่วนเสริม</td></tr><tr><th scope="row">EQ-17</th><td>ถังน้ำราดตัว</td><td>ไม้แบบดั้งเดิม</td><td>โถง</td><td>1</td><td>ใช้แทนฝักบัว</td></tr></tbody></table></div>
+<h4>ของใช้</h4>
+<div class="wide " role="region" tabindex="0" aria-label="ตาราง เลื่อนด้านข้างได้"><table><thead><tr><th scope=col>รหัส</th><th scope=col>อุปกรณ์</th><th scope=col>สเปก</th><th scope=col>ตำแหน่ง</th><th scope=col>จำนวน</th><th scope=col>หมายเหตุ</th></tr></thead><tbody><tr><th scope="row">EQ-18</th><td>ชั้นวางผ้าเช็ดตัว</td><td>ไม้หรือสเตนเลส</td><td>โถง</td><td>1</td><td></td></tr><tr><th scope="row">EQ-19</th><td>ขอแขวนเสื้อคลุม</td><td>สเตนเลสหรือไม้</td><td>โถง</td><td>4-6</td><td></td></tr><tr><th scope="row">EQ-20</th><td>ม้านั่ง</td><td>หันหาหน้าต่าง</td><td>โถง</td><td>1</td><td>ส่วนเสริม</td></tr></tbody></table></div>
+<h4>สรุปราคาอุปกรณ์</h4>
+<div class="wide " role="region" tabindex="0" aria-label="ตาราง เลื่อนด้านข้างได้"><table><thead><tr><th scope=col>หมวด</th><th scope=col>ราคา (บาท)</th></tr></thead><tbody><tr><th scope="row">เครื่องทำความร้อน (3× Solzaima)</th><td>฿282,297</td></tr><tr><th scope="row">แสงสว่าง (4× แผง LED)</th><td>฿3,596</td></tr><tr><th scope="row"><strong>รวมอุปกรณ์</strong></th><td><strong>฿285,893</strong></td></tr></tbody></table></div>
+<p><em>ที่มา: แอป Room Planner (sauna v4.pdf)</em></p><p><a href="schedules/equipment-schedule.md">ดาวน์โหลดต้นฉบับ</a> (3 KB)</p></div></details><details><summary><span>ตารางประตู</span><em>รุ่น 1.0</em></summary><div class="doc"><div class="wide " role="region" tabindex="0" aria-label="ตาราง เลื่อนด้านข้างได้"><table><thead><tr><th scope=col>รหัสประตู</th><th scope=col>ตำแหน่ง</th><th scope=col>จาก</th><th scope=col>ไปยัง</th><th scope=col>กว้าง</th><th scope=col>สูง</th><th scope=col>ชนิด</th><th scope=col>ทิศเปิด</th><th scope=col>อุปกรณ์ประตู</th><th scope=col>หมายเหตุ</th></tr></thead><tbody><tr><th scope="row">D1</th><td>ผนังโถง</td><td>โถง</td><td>ซาวน่าอินฟราเรด</td><td>800mm</td><td>2000mm</td><td>กระจกในกรอบไม้</td><td>เปิดออก (เข้าโถง)</td><td>บานพับสเตนเลส กลอนแม่เหล็ก</td><td>เทมเปอร์ 8-10 มม.</td></tr><tr><th scope="row">D2</th><td>ผนังโถง</td><td>โถง</td><td>ซาวน่าไฟฟ้า</td><td>800mm</td><td>2000mm</td><td>กระจกในกรอบไม้</td><td>เปิดออก (เข้าโถง)</td><td>บานพับสเตนเลส กลอนแม่เหล็ก</td><td>เทมเปอร์ 8-10 มม.</td></tr><tr><th scope="row">D3</th><td>ผนังกั้นระหว่างซาวน่า</td><td>ซาวน่าอินฟราเรด</td><td>ซาวน่าไฟฟ้า</td><td>800mm</td><td>2000mm</td><td>กระจกในกรอบไม้</td><td>ยังไม่กำหนด</td><td>บานพับสเตนเลส กลอนแม่เหล็ก</td><td>เทมเปอร์ 8-10 มม.</td></tr><tr><th scope="row">D4</th><td>ทางเข้า</td><td>ภายนอกหรือทางเดิน</td><td>โถง</td><td>ยังไม่กำหนด</td><td>ยังไม่กำหนด</td><td>ยังไม่กำหนด</td><td>ตามกฎหมายอาคาร</td><td>มาตรฐาน</td><td>ประตูทางเข้า</td></tr></tbody></table></div>
+<h4>ชนิดประตู</h4>
+<h5>แบบ A: ประตูกระจกซาวน่า (D1, D2, D3)</h5>
+<ul><li><strong>กระจก:</strong> เทมเปอร์ 8-10 มม. ใสหรือสีบรอนซ์</li><li><strong>กรอบ:</strong> ไม้ฮิโนกิหรือไม้อบน้ำยา หน้ากว้าง 60 มม.</li><li><strong>บานพับ:</strong> สเตนเลส 3 ตัว ใช้กับซาวน่าได้</li><li><strong>กลอน:</strong> แม่เหล็กเท่านั้น ไม่มีกุญแจล็อก</li><li><strong>มือจับ:</strong> ไม้หรือหุ้มซิลิโคน (นำความร้อนต่ำ)</li><li><strong>ซีล:</strong> ยางซิลิโคน ทนความร้อน</li></ul>
+<h5>แบบ B: ประตูทางเข้า (D4)</h5>
+<ul><li>ตามข้อกำหนดกฎหมายอาคาร</li><li>ใช้ประตูภายในหรือภายนอกมาตรฐานได้</li><li>ยังไม่กำหนดสเปก ขึ้นกับสภาพทางเดิน</li></ul>
+<h4>ข้อสำคัญ</h4>
+<ul><li><strong>ประตูซาวน่าทุกบานเปิดออก</strong> เป็นข้อกำหนดเพื่อความปลอดภัยเมื่อต้องออกฉุกเฉิน</li><li><strong>ประตูซาวน่าไม่มีกุญแจล็อก</strong> ใช้กลอนแม่เหล็กเท่านั้น</li><li><strong>ช่องเปิดสุทธิขั้นต่ำ:</strong> 700 มม. (แนะนำ 800 มม.)</li><li><strong>ทิศเปิดของ D3</strong> ยังไม่กำหนด ขึ้นกับตำแหน่งเตาและม้านั่ง</li></ul><p><a href="schedules/door-schedule.md">ดาวน์โหลดต้นฉบับ</a> (2 KB)</p></div></details><details><summary><span>การคำนวณขนาดเตา</span><em>รุ่น 1.0</em></summary><div class="doc"><h4>ซาวน่าไฟฟ้า (แบบดั้งเดิม)</h4>
+<h5>ข้อมูลห้อง</h5>
+<ul><li><strong>ขนาดสุทธิ:</strong> 1.90 × 2.31 × 2.25 ม. (ฝ้าลดระดับ)</li><li><strong>ปริมาตร:</strong> ราว 9.87 ลบ.ม.</li><li><strong>อุณหภูมิเป้าหมาย:</strong> 75-90 °C</li></ul>
+<h5>ปัจจัยที่ใช้คำนวณ</h5>
+<div class="wide " role="region" tabindex="0" aria-label="ตาราง เลื่อนด้านข้างได้"><table><thead><tr><th scope=col>ปัจจัย</th><th scope=col>ค่าปรับ</th></tr></thead><tbody><tr><th scope="row">ปริมาตรตั้งต้น</th><td>9.87 m³</td></tr><tr><th scope="row">ประตูกระจก (8 มม.)</th><td>+1.0 ลบ.ม. ต่อกระจก 1 ตร.ม.</td></tr><tr><th scope="row">ประตูเชื่อม (กระจก)</th><td>+1.0 ลบ.ม. ต่อกระจก 1 ตร.ม.</td></tr><tr><th scope="row">คุณภาพฉนวน</th><td>±10-20%</td></tr><tr><th scope="row">อากาศ (อุณหภูมิแวดล้อม)</th><td>±10%</td></tr></tbody></table></div>
+<h5>ปริมาตรคิดคำนวณโดยประมาณ</h5>
+<ul><li>ตั้งต้น: 9.87 ลบ.ม.</li><li>ประตูกระจก (ราว 1.6 ตร.ม.): +1.6 ลบ.ม.</li><li>ประตูเชื่อม (ราว 1.6 ตร.ม.): +1.6 ลบ.ม.</li><li><strong>ปริมาตรคิดคำนวณ:</strong> ราว 13 ลบ.ม.</li></ul>
+<h5>กำลังเตาที่แนะนำ</h5>
+<ul><li><strong>หลักคร่าว ๆ:</strong> 1 กิโลวัตต์ ต่อ 1.0-1.5 ลบ.ม.</li><li><strong>ช่วงที่คำนวณได้:</strong> 8.7-13 กิโลวัตต์</li><li><strong>แนะนำ:</strong> เตาขนาด <strong>8-10 กิโลวัตต์</strong></li></ul>
+<h5>หมายเหตุ</h5>
+<ul><li>ขนาดสุดท้ายให้ใช้เครื่องคำนวณของผู้ผลิตเตา</li><li>คิดตามค่า R ของฉนวนจริง</li><li>เตา 9 กิโลวัตต์ขึ้นไปควรพิจารณาไฟสามเฟส</li></ul>
+<h4>ซาวน่าอินฟราเรด</h4>
+<h5>ข้อมูลห้อง</h5>
+<ul><li><strong>ขนาดสุทธิ:</strong> 1.90 × 2.31 × 2.25 ม. (ฝ้าลดระดับ)</li><li><strong>ปริมาตร:</strong> ราว 9.87 ลบ.ม.</li><li><strong>อุณหภูมิเป้าหมาย:</strong> 45-60 °C</li></ul>
+<h5>การวางแผงอินฟราเรด</h5>
+<p>ซาวน่าอินฟราเรดคิดขนาดจากพื้นที่ที่แผงส่องถึงตัว ไม่ใช่ปริมาตรอากาศ</p>
+<div class="wide " role="region" tabindex="0" aria-label="ตาราง เลื่อนด้านข้างได้"><table><thead><tr><th scope=col>ตำแหน่ง</th><th scope=col>ขนาดแผง</th><th scope=col>กำลังไฟ</th></tr></thead><tbody><tr><th scope="row">ผนังหลัง (ม้านั่ง)</th><td>เต็มความยาว</td><td>~1.0-1.5 kW</td></tr><tr><th scope="row">แผงด้านข้าง</th><td>ตามผัง</td><td>แผงละราว 0.5-1.0 กิโลวัตต์</td></tr><tr><th scope="row">ระดับน่องและเท้า</th><td>ทางเลือก</td><td>~0.3-0.5 kW</td></tr></tbody></table></div>
+<h5>กำลังรวมที่แนะนำ</h5>
+<ul><li><strong>ช่วงทั่วไป:</strong> รวม 2.0-3.5 กิโลวัตต์</li><li><strong>แนะนำ:</strong> <strong>2.5-3.0 กิโลวัตต์</strong> สำหรับห้องขนาดนี้</li></ul>
+<h5>หมายเหตุ</h5>
+<ul><li>แผงคาร์บอน: กระจายกว้าง ความร้อนนุ่ม</li><li>แผงเซรามิก: ร้อนแรงและเจาะจงกว่า</li><li>วางแผงให้ความร้อนถึงตัวสม่ำเสมอ</li></ul><p><a href="calculations/heater-sizing.md">ดาวน์โหลดต้นฉบับ</a> (2 KB)</p></div></details><details><summary><span>เปรียบเทียบราคากระจก</span><em>รุ่น 1.0</em></summary><div class="doc"><p><strong>โครงการ:</strong> ห้องซาวน่าสองห้องวิวสระ <strong>พื้นที่กระจก:</strong> 2 × 5 ตร.ม. = <strong>รวม 10 ตร.ม.</strong> <strong>ใช้กับ:</strong> หน้าต่างระดับพื้นเห็นสระ (ตามแบบใน Figma)</p>
+<h4>เปรียบเทียบราคา: เติมอาร์กอนกับเติมอากาศ</h4>
+<div class="wide " role="region" tabindex="0" aria-label="ตาราง เลื่อนด้านข้างได้"><table><thead><tr><th scope=col>สเปก</th><th scope=col>กระจกสองชั้นเติมอากาศ</th><th scope=col>กระจกสองชั้นเติมอาร์กอน</th></tr></thead><tbody><tr><th scope="row"><strong>ส่วนประกอบ</strong></th><td>6 มม. + อากาศ 12 มม. + 6 มม.</td><td>6 มม. + อาร์กอน 12 มม. + 6 มม.</td></tr><tr><th scope="row"><strong>ราคาต่อ ตร.ม.</strong></th><td>฿2,200 – ฿3,500</td><td>฿2,800 – ฿5,250</td></tr><tr><th scope="row"><strong>รวม 10 ตร.ม.</strong></th><td>฿22,000 – ฿35,000</td><td>฿28,000 – ฿52,500</td></tr><tr><th scope="row"><strong>ค่า U</strong></th><td>ราว 2.8 W/m²K</td><td>ราว 2.5 W/m²K</td></tr><tr><th scope="row"><strong>กันความร้อนดีขึ้น</strong></th><td>ค่าอ้างอิง</td><td>ดีขึ้นราว 10-15%</td></tr></tbody></table></div>
+<h5>ส่วนต่างราคา</h5>
+<div class="wide " role="region" tabindex="0" aria-label="ตาราง เลื่อนด้านข้างได้"><table><thead><tr><th scope=col>กรณี</th><th scope=col>เติมอากาศ</th><th scope=col>เติมอาร์กอน</th><th scope=col>ส่วนต่าง</th></tr></thead><tbody><tr><th scope="row">ประมาณต่ำ</th><td>฿22,000</td><td>฿28,000</td><td>+฿6,000</td></tr><tr><th scope="row">ประมาณกลาง</th><td>฿28,500</td><td>฿40,250</td><td>+฿11,750</td></tr><tr><th scope="row">ประมาณสูง</th><td>฿35,000</td><td>฿52,500</td><td>+฿17,500</td></tr></tbody></table></div>
+<h4>ข้อแนะนำ</h4>
+<h5>สำหรับห้องซาวน่านี้ <strong>เติมอากาศก็เพียงพอ</strong></h5>
+<p><strong>เหตุผล:</strong></p>
+<ul><li><strong>ตำแหน่ง:</strong> กระจกอยู่ในโถงพัก ไม่ได้อยู่ในห้องร้อน</li><li><strong>ความต่างอุณหภูมิ:</strong> โถงมีอุณหภูมิใกล้อากาศภายนอก อาร์กอนจึงช่วยได้น้อย</li><li><strong>อากาศไทย:</strong> เขตร้อน ต้องการความร้อนและความเย็นน้อยกว่า</li><li><strong>ประหยัด:</strong> ฿6,000–17,500 โดยผลต่างแทบไม่มีสำหรับงานนี้</li></ul>
+<h5>เมื่อไรอาร์กอนจึงคุ้ม</h5>
+<ul><li>อากาศหนาว (ประหยัดค่าทำความร้อน)</li><li>กระจกติดกับส่วนร้อนของซาวน่า</li><li>ผนังกระจกใหญ่ที่ความร้อนรั่วมาก</li></ul>
+<h4>ข้อเพิ่มเติมสำหรับกระจกพื้น</h4>
+<p>แบบนี้มี <strong>กระจกระดับพื้น</strong> จึงมีข้อกำหนดเพิ่ม</p>
+<div class="wide " role="region" tabindex="0" aria-label="ตาราง เลื่อนด้านข้างได้"><table><thead><tr><th scope=col>ข้อกำหนด</th><th scope=col>สเปก</th><th scope=col>ผลต่อราคา</th></tr></thead><tbody><tr><th scope="row"><strong>กระจกลามิเนต</strong></th><td>จำเป็นสำหรับพื้น (ความปลอดภัย)</td><td>+20-30%</td></tr><tr><th scope="row"><strong>รับน้ำหนักคนเดิน</strong></th><td>ลามิเนตอย่างน้อย 10 มม. หรือเทมเปอร์ 12 มม.</td><td>+15-25%</td></tr><tr><th scope="row"><strong>ผิวกันลื่น</strong></th><td>แนะนำหากเป็นพื้นเดิน</td><td>+5-10%</td></tr><tr><th scope="row"><strong>น้ำหนักที่รับได้</strong></th><td>อย่างน้อย 2.5 kN/m² สำหรับบ้านพัก</td><td>รวมแล้ว</td></tr></tbody></table></div>
+<h5>ประมาณราคาใหม่สำหรับกระจกพื้น (10 ตร.ม.)</h5>
+<div class="wide " role="region" tabindex="0" aria-label="ตาราง เลื่อนด้านข้างได้"><table><thead><tr><th scope=col>ชนิดกระจก</th><th scope=col>กระจกสองชั้นมาตรฐาน</th><th scope=col>กระจกสองชั้นสำหรับพื้น</th></tr></thead><tbody><tr><th scope="row">เติมอากาศ</th><td>฿28,000–35,000</td><td>฿40,000–50,000</td></tr><tr><th scope="row">เติมอาร์กอน</th><td>฿35,000–52,500</td><td>฿50,000–70,000</td></tr></tbody></table></div>
+<h4>ตารางสรุปการเลือก</h4>
+<div class="wide " role="region" tabindex="0" aria-label="ตาราง เลื่อนด้านข้างได้"><table><thead><tr><th scope=col>สิ่งที่ให้ความสำคัญ</th><th scope=col>เลือกเติมอากาศ</th><th scope=col>เลือกเติมอาร์กอน</th></tr></thead><tbody><tr><th scope="row">คุมงบประมาณ</th><td>✓</td><td></td></tr><tr><th scope="row">กันความร้อนสูงสุด</th><td></td><td>✓</td></tr><tr><th scope="row">โถงหรือส่วนที่ไม่ทำความร้อน</th><td>✓</td><td></td></tr><tr><th scope="row">ติดกับห้องร้อน</th><td></td><td>✓</td></tr><tr><th scope="row">อากาศเขตร้อนของไทย</th><td>✓</td><td></td></tr><tr><th scope="row">ส่งไปประเทศอากาศหนาว</th><td></td><td>✓</td></tr></tbody></table></div>
+<p><strong>แนะนำสำหรับโครงการนี้:</strong> <strong>กระจกสองชั้นเติมอากาศ ลามิเนตสำหรับพื้น</strong> <strong>งบประมาณ:</strong> ฿40,000–50,000 สำหรับ 10 ตร.ม.</p>
+<h4>หมายเหตุสำหรับผู้ขาย</h4>
+<p>ขอใบเสนอราคาจากผู้ผลิตกระจกสองชั้นในประเทศ:</p>
+<ul><li>แจ้งขนาดที่แน่นอน (2 แผ่น แผ่นละ 5 ตร.ม.)</li><li>ระบุว่าใช้เป็นพื้นเดิน</li><li>ขอราคาทั้งเติมอากาศและอาร์กอนเพื่อเปรียบเทียบ</li><li>ยืนยันเวลาผลิต (ปกติ 2-4 สัปดาห์สำหรับขนาดสั่งทำ)</li></ul><p><a href="calculations/glass-cost-comparison.md">ดาวน์โหลดต้นฉบับ</a> (3 KB)</p></div></details></div></section>
+<section id="files" class="files"><h2>ไฟล์ PDF</h2><div class="wide pdf" role="region" tabindex="0" aria-label="ตาราง เลื่อนด้านข้างได้"><table><thead><tr><th scope=col>ไฟล์</th><th scope=col>ขนาด</th></tr></thead><tbody><tr><th scope="row"><a href="drawings/sauna-v4.pdf">แบบศึกษา Room Planner v4: ผัง พื้นที่ และรายการซื้อ</a></th><td>3.9 MB</td></tr><tr><th scope="row"><a href="drawings/steam-room.pdf">แบบศึกษาห้องสตีม รายงานฉบับเต็ม</a></th><td>753 KB</td></tr><tr><th scope="row"><a href="specifications/sauna-materials-spec.pdf">วัสดุห้องซาวน่า รุ่นแรก</a></th><td>96 KB</td></tr><tr><th scope="row"><a href="specifications/sauna-materials-spec-th-v2.pdf">วัสดุห้องซาวน่าพร้อมร้านค้าไทย รุ่นที่สอง</a></th><td>165 KB</td></tr></tbody></table></div>
+<details class="orig"><summary><span>ไฟล์ต้นฉบับ</span></summary><p>เอกสารในรูปแบบ Markdown และแบบในรูปแบบ SVG หรือภาพ ข้อกำหนดเหล่านี้เป็นภาษาอังกฤษ เว้นแต่ระบุว่าเป็นภาษาไทย</p><div class="wide " role="region" tabindex="0" aria-label="ตาราง เลื่อนด้านข้างได้"><table><thead><tr><th scope=col>ไฟล์</th><th scope=col>ขนาด</th></tr></thead><tbody><tr><th scope="row"><a href="pool-view-dual-sauna-suite-design-specs.md">ข้อกำหนดการออกแบบ v1.0, MD</a></th><td>7 KB</td></tr><tr><th scope="row"><a href="acceptance-criteria.md">เกณฑ์การตรวจรับ, MD</a></th><td>3 KB</td></tr><tr><th scope="row"><a href="deliverables-checklist.md">รายการส่งมอบ, MD</a></th><td>2 KB</td></tr><tr><th scope="row"><a href="specifications/hinoki-wood-spec.md">ไม้ฮิโนกิ, MD</a></th><td>1 KB</td></tr><tr><th scope="row"><a href="specifications/wall-assembly-spec.md">โครงสร้างผนัง, MD</a></th><td>1 KB</td></tr><tr><th scope="row"><a href="specifications/door-spec.md">ประตู, MD</a></th><td>1 KB</td></tr><tr><th scope="row"><a href="specifications/floor-spec.md">พื้น, MD</a></th><td>1 KB</td></tr><tr><th scope="row"><a href="specifications/window-spec.md">หน้าต่างและกระจก, MD</a></th><td>3 KB</td></tr><tr><th scope="row"><a href="specifications/ventilation-spec.md">ระบายอากาศ, MD</a></th><td>1 KB</td></tr><tr><th scope="row"><a href="specifications/electrical-spec.md">ระบบไฟฟ้า, MD</a></th><td>2 KB</td></tr><tr><th scope="row"><a href="specifications/sauna-materials-spec.md">วัสดุห้องซาวน่า, MD</a></th><td>2 KB</td></tr><tr><th scope="row"><a href="schedules/room-schedule.md">ตารางห้อง, MD</a></th><td>4 KB</td></tr><tr><th scope="row"><a href="schedules/finish-schedule.md">ตารางวัสดุตกแต่ง, MD</a></th><td>3 KB</td></tr><tr><th scope="row"><a href="schedules/material-schedule.md">ตารางวัสดุ, MD</a></th><td>4 KB</td></tr><tr><th scope="row"><a href="schedules/equipment-schedule.md">ตารางอุปกรณ์, MD</a></th><td>3 KB</td></tr><tr><th scope="row"><a href="schedules/door-schedule.md">ตารางประตู, MD</a></th><td>2 KB</td></tr><tr><th scope="row"><a href="calculations/heater-sizing.md">การคำนวณขนาดเตา, MD</a></th><td>2 KB</td></tr><tr><th scope="row"><a href="calculations/glass-cost-comparison.md">เปรียบเทียบราคากระจก, MD</a></th><td>3 KB</td></tr><tr><th scope="row"><a href="specifications/sauna-materials-spec-th.md">วัสดุห้องซาวน่า ภาษาไทย รุ่นแรก, MD</a></th><td>4 KB</td></tr><tr><th scope="row"><a href="specifications/sauna-materials-spec-th-v2.md">วัสดุห้องซาวน่า ภาษาไทย รุ่นที่สอง, MD</a></th><td>4 KB</td></tr><tr><th scope="row"><a href="drawings/floor-plan-draft.svg">ผังพื้น แบบร่าง v1.0, SVG</a></th><td>10 KB</td></tr><tr><th scope="row"><a href="drawings/section-AA-draft.svg">รูปตัด A-A แบบร่าง v1.0, SVG</a></th><td>10 KB</td></tr><tr><th scope="row"><a href="drawings/interior-elevation-draft.svg">รูปด้านภายใน แบบร่าง v1.0, SVG</a></th><td>12 KB</td></tr><tr><th scope="row"><a href="drawings/isometric-concept.svg">ภาพไอโซเมตริก แนวคิด v1.0, SVG</a></th><td>9 KB</td></tr><tr><th scope="row"><a href="floor-plans/sauna4.jpg">แบบศึกษา Room Planner v4, JPG</a></th><td>557 KB</td></tr><tr><th scope="row"><a href="floor-plans/sauna3.jpg">แบบศึกษา Room Planner v3, JPG</a></th><td>393 KB</td></tr><tr><th scope="row"><a href="floor-plans/sauna5.jpg">ภาพศึกษา, JPG</a></th><td>485 KB</td></tr><tr><th scope="row"><a href="floor-plans/IMG_0267.jpg">ผังพื้นจาก Figma, JPG</a></th><td>412 KB</td></tr><tr><th scope="row"><a href="floor-plans/exhaust.png">ทางลมเข้าและออก, PNG</a></th><td>638 KB</td></tr><tr><th scope="row"><a href="floor-plans/steam-room-1.jpg">แบบศึกษาห้องสตีม, JPG</a></th><td>33 KB</td></tr></tbody></table></div></details>
+<h2 class="next-h">ร้านค้าวัสดุในไทย</h2><div class="wide " role="region" tabindex="0" aria-label="ตาราง เลื่อนด้านข้างได้"><table><thead><tr><th scope=col>ร้าน</th><th scope=col>ขาย</th></tr></thead><tbody><tr><th scope="row"><a href="https://www.homepro.co.th">HomePro</a></th><td>วัสดุก่อสร้างครบวงจร</td></tr><tr><th scope="row"><a href="https://www.thaiwatsadu.com">Thai Watsadu</a></th><td>วัสดุก่อสร้างราคาประหยัด</td></tr><tr><th scope="row"><a href="https://www.globalhouse.co.th">Global House</a></th><td>วัสดุก่อสร้างทั่วประเทศ</td></tr><tr><th scope="row"><a href="https://www.scgbuildingmaterials.com">SCG Building Materials</a></th><td>ฉนวนและวัสดุก่อสร้าง</td></tr><tr><th scope="row"><a href="https://www.lazada.co.th">Lazada</a></th><td>อุปกรณ์ซาวน่านำเข้า</td></tr><tr><th scope="row"><a href="https://www.shopee.co.th">Shopee</a></th><td>อุปกรณ์ซาวน่านำเข้า</td></tr></tbody></table></div><p class="hint end">ภาพในหน้าแรกเป็นภาพจำลองของแบบ สร้างด้วย AI บนโมเดลตามมาตราส่วน</p></section>
+</main>
+<dialog class="viewer" aria-label="หน้าต่างดูแบบ"><div class="v-bar"><strong></strong><span><button type="button" data-do="out" aria-label="ย่อ">−</button><button type="button" data-do="in" aria-label="ขยาย">+</button><button type="button" data-do="fit">ทั้งแผ่น</button><a target="_blank" rel="noopener">เปิดไฟล์</a><button type="button" data-do="close">ปิด</button></span></div><div class="v-pane" tabindex="0"><img alt=""></div></dialog>
+<script defer src="assets/library.js"></script>
 </body>
 </html>

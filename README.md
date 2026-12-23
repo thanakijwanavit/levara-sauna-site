@@ -1,58 +1,39 @@
-# Pool-View Dual Sauna Suite — Hinoki
+# Levara sauna suite
 
-A luxury 3-room sauna suite featuring traditional electric and infrared saunas with pool views.
+The website of a private sauna suite beside a pool: https://levara-sauna.tenxor.sh (English and Thai).
+Three doors, three temperatures. The visitor walks from the pool window through the infrared room to the hot room.
 
-## Project Overview
+| | |
+|---|---|
+| Footprint | 2.95 x 4.62 m, 3.50 m high |
+| Rooms | passage with the pool window, infrared room (45 to 60 °C), hot room with stones (75 to 90 °C) |
+| Places | 10 people at most, 8 in comfort |
+| Wood | hinoki, no varnish |
 
-| Dimension | Value |
-|-----------|-------|
-| Footprint | 2.95m (W) × 4.62m (L) |
-| Ceiling Height | 3.50m (structural) |
-| Total Capacity | 10 people (8 comfortable) |
+## Two versions of the design live here
 
-## Rooms
+- **v1.0** is the suite on the front page: `pool-view-dual-sauna-suite-design-specs.md`, most of `specifications/`, the four SVG drawings.
+- **v4** is a later room planner study: 5.70 x 4.00 m, birch floor. `schedules/` (room, finish, material, equipment), `drawings/sauna-v4.pdf`, `floor-plans/sauna4.jpg`.
+- The steam room PDF is a separate study.
 
-1. **Vestibule / Cool-down** — Entry area with pool-facing window
-2. **Infrared Sauna** — Lower temp (45–60°C), carbon/ceramic panels
-3. **Electric Sauna** — Traditional high temp (75–90°C), stone heater
+## Change a page
 
-## Project Structure
+The four pages are generated. Edit `build/`, then run:
 
-```
-levara-sauna/
-├── 01-drawings/           # CAD files and technical drawings
-│   ├── floor-plans/
-│   ├── elevations/
-│   ├── sections/
-│   └── details/
-├── 02-specifications/     # Technical specifications
-│   ├── materials/
-│   ├── mechanical/
-│   ├── electrical/
-│   └── finishes/
-├── 03-schedules/          # Equipment and material schedules
-├── 04-calculations/       # Heat load, structural, MEP calcs
-├── 05-submittals/         # Vendor submittals and cut sheets
-├── 06-renderings/         # 3D visuals and presentations
-├── 07-site-docs/          # Site photos, surveys, existing conditions
-├── 08-contracts/          # Contracts and legal documents
-└── 09-correspondence/     # Meeting notes, emails, RFIs
+```bash
+python3 -B build/build.py            # writes index.html, index-th.html, docs.html, docs-th.html
+python3 -B build/build.py OUT_DIR    # also copies everything that is published into OUT_DIR
+python3 -B ~/ai/scripts/demo-site/demo_site.py update levara-sauna OUT_DIR    # publish, on m128
 ```
 
-## Key Requirements
+| File | What is in it |
+|---|---|
+| `build/words.py` | every sentence of the front page in English and Thai, with the source of each number |
+| `build/drawings.py` | plan and section as SVG, drawn from the numbers of v1.0 |
+| `build/library.py`, `build/markdown.py`, `build/thai.py` | the document page: Markdown files become tables; Thai text of schedules and calculations |
+| `assets/walk.js`, `assets/suite.js`, `assets/library.js` | the walk; plan, section and evening planner; drawing viewer |
+| `assets/img/` | pictures as WebP, a wide and a tall version of each |
+| `docs/design-book/` | what the design is for and how it looks |
 
-- Both saunas connected via internal door
-- Dropped sauna ceilings at 2.2–2.3m for efficiency
-- Pool-view window in vestibule (not saunas)
-- Hinoki wood interior cladding
-- Dedicated electrical circuits per heater type
-
-## Quick Links
-
-- [Design Specifications](pool-view-dual-sauna-suite-design-specs.md)
-- [Material Schedule](03-schedules/material-schedule.md)
-- [Equipment Schedule](03-schedules/equipment-schedule.md)
-
-## Where it is served
-
-https://levara-sauna.tenxor.sh/ (the github.io address forwards there). To publish a change on m128: copy the folder, rename the two PDFs in `drawings/` that have spaces in their names to `sauna-v4.pdf` and `room-full-report.pdf`, change the four links to `sauna%20v4.pdf` in `docs.html` and `docs-th.html`, then run `python3 -B ~/ai/scripts/demo-site/demo_site.py update levara-sauna <copy>`.
+Two PDFs exist twice in `drawings/`: the names with spaces keep old GitHub links alive, the names without spaces are the published ones.
+The pictures are visualisations made with AI over a scale model of v1.0. They are not photographs.
