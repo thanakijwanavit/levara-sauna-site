@@ -79,7 +79,7 @@ SCENES = [
      "text": ("The first door is at the end of the bench. Go round again when you feel like it.", "ประตูบานแรกอยู่สุดม้านั่ง อยากเดินอีกรอบเมื่อไรก็ได้"),
      "next": ("Go round again", "เดินอีกรอบ"), "alt": ("The passage: pool window on the left, bench and sauna doors on the right", "โถงทางเดิน ซ้ายเป็นหน้าต่างริมสระ ขวาเป็นม้านั่งและประตูซาวน่า")},
 ]
-SIZE, HEAT, TARGET, BENCH, PLACES, WOOD, AIR = ("Size", "ขนาด"), ("Heat", "ความร้อน"), ("Temperature", "อุณหภูมิ"), ("Bench", "ม้านั่ง"), ("Places", "ที่นั่ง"), ("Wood", "ไม้"), ("Air", "อากาศ")
+SIZE, HEAT, BENCH, PLACES, WOOD, AIR = ("Size", "ขนาด"), ("Heat", "ความร้อน"), ("Bench", "ม้านั่ง"), ("Places", "ที่นั่ง"), ("Wood", "ไม้"), ("Air", "อากาศ")
 LB = ("L-shaped, 50 to 55 cm deep, seat at 45 cm, back leaning 15 to 20°", "รูปตัวแอล ลึก 50 ถึง 55 ซม. ที่นั่งสูง 45 ซม. พนักเอน 15 ถึง 20°")
 SZ = ("1.90 × 2.31 m, ceiling dropped to 2.2 to 2.3 m", "1.90 × 2.31 ม. ฝ้าลดระดับเหลือ 2.2 ถึง 2.3 ม.")
 ROOMS = {
@@ -98,7 +98,6 @@ ROOMS = {
         (BENCH, LB), (PLACES, ("4 to 5 people", "4 ถึง 5 คน")),
         (AIR, ("In low by the heater, out high on the opposite wall", "เข้าต่ำใกล้เตา ออกสูงที่ผนังตรงข้าม"))]},
 }
-DOC = ("acceptance-criteria.md",)
 STEPS = [
     {"c": "#aebfbc", "name": ("Heat up", "อุ่นเตา"), "title": ("Heat up for # minutes", "อุ่นเตา # นาที"),
      "text": ("Switch the rooms on from the passage. The hot room needs 45 minutes to reach 85 °C at head height.", "เปิดเครื่องจากในโถง ห้องร้อนใช้เวลา 45 นาทีจนถึง 85 °C ที่ระดับศีรษะ"),

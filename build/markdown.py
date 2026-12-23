@@ -40,16 +40,6 @@ def blocks(text):
     return out
 
 
-def strings(bl):
-    for b in bl:
-        if b[0] == "h": yield b[2]
-        elif b[0] == "table":
-            for r in b[1]: yield from r
-        elif b[0] == "list":
-            for _, t, _ in b[1]: yield t
-        elif b[0] != "pre": yield b[1]
-
-
 NUM = re.compile(r"[\d\s.,×x%~≤≥<>+±/:()\-–°฿³²*]*(?:mm|cm|m|kW|A|V|K|C|W|kg|sqm|pax)?[\d\s.,×x%~≤≥+±/:()\-–°²³]*")
 def plain(s): return not s or bool(NUM.fullmatch(s))
 
