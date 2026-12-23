@@ -110,8 +110,8 @@ def home(L):
     fig = lambda c, img, cap: f'<figure class="{c}"><div class="im">{img}</div><figcaption>{cap}</figcaption></figure>'
     out.append(f'''<section class="touch"><h2>{t("touch")}</h2>
 {fig("f-handle", one("close-handle", W["a-handle"][i], 780, 1024, 1024, 1536, "(max-width:760px) 125vw, 38vw"), t("c-handle"))}
-{fig("f-boards", one("close-boards", W["a-boards"][i], 1100, 1672, 1672, 941, "(max-width:760px) 104vw, 52vw"), t("c-boards"))}
-{fig("f-floor", one("close-floor", W["a-floor"][i], 1100, 1672, 1672, 941, "(max-width:760px) 142vw, 46vw"), t("c-floor"))}
+{fig("f-boards", one("close-boards", W["a-boards"][i], 1100, 1672, 1672, 941, "(max-width:760px) 104vw, 53vw"), t("c-boards"))}
+{fig("f-floor", one("close-floor", W["a-floor"][i], 1100, 1672, 1672, 941, "(max-width:760px) 142vw, 53vw"), t("c-floor"))}
 {fig("f-towel", one("close-towel", W["a-towel"][i], 780, 1024, 1024, 1536, "(max-width:760px) 96vw, 34vw"), t("c-towel"))}
 </section>''')
     out.append(f'''<section class="stones">{one("stones-dry", W["a-stones"][i], 1100, 1672, 1672, 941, "(max-width:760px) 410vw, 100vw")}{one("stones-steam", "", 1100, 1672, 1672, 941, "(max-width:760px) 410vw, 100vw", "steam")}

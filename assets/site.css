@@ -87,19 +87,20 @@ button,input{font:inherit;color:inherit}
 /* what your hands meet */
 .touch{padding:clamp(88px,13vw,200px) 0 clamp(80px,10vw,150px);display:grid;--col:clamp(12px,1.6vw,26px);grid-template-columns:calc(var(--gap) - var(--col)) repeat(12,minmax(0,1fr)) calc(var(--gap) - var(--col));column-gap:var(--col);align-items:start}
 .touch h2{grid-column:2/9;grid-row:1}
-.touch figure{margin:0}
-.touch .im{overflow:hidden}
+/* two rows, one the mirror of the other; the lower edges of a pair stand on one line, however long the words are */
+.touch figure{margin:clamp(40px,6vw,96px) 0 0;display:grid;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr)}
+.touch .im{align-self:end;overflow:hidden}
 .touch img{width:100%;height:100%;object-fit:cover;transform-origin:var(--x,50%) var(--y,50%);transition:transform .7s var(--ease)}
 .touch .near img{transform:scale(1.28)}
 .touch figcaption{padding-top:16px;max-width:34ch;color:var(--text)}
-.touch .f-handle{grid-column:1/6;grid-row:2;margin-top:clamp(40px,6vw,96px)}
+.touch .f-handle{grid-column:1/6;grid-row:2/4}
 .f-handle .im{aspect-ratio:4/5}
 .f-handle figcaption{padding-left:var(--gap)}
-.f-boards{grid-column:7/14;grid-row:2;align-self:end}
+.touch .f-boards{grid-column:7/14;grid-row:2/4}
 .f-boards .im{aspect-ratio:7/4}
-.touch .f-floor{grid-column:3/9;grid-row:3;margin-top:clamp(48px,7vw,120px)}
+.touch .f-floor{grid-column:2/9;grid-row:4/6}
 .f-floor .im{aspect-ratio:3/2}
-.touch .f-towel{grid-column:10/15;grid-row:3;margin-top:clamp(120px,16vw,280px)}
+.touch .f-towel{grid-column:10/15;grid-row:4/6}
 .f-towel .im{aspect-ratio:3/4}
 .f-towel figcaption{padding-right:var(--gap)}
 
@@ -214,7 +215,7 @@ button.twb-launcher:hover,button.twb-launcher:focus-visible{opacity:1!important}
   .js .scrim{background:linear-gradient(180deg,rgba(12,10,8,.74) 0,rgba(12,10,8,.5) 17%,rgba(12,10,8,0) 34%),linear-gradient(0deg,rgba(14,10,7,.92) 0,rgba(14,10,7,.72) 11%,rgba(14,10,7,0) 24%),radial-gradient(128% 50% at 0 88%,rgba(14,10,7,.92) 0,rgba(14,10,7,.78) 42%,rgba(14,10,7,.34) 74%,rgba(14,10,7,0) 100%)}
   .touch{display:block;padding:84px 0 0}
   .touch h2{padding:0 var(--gap) 34px}
-  .touch figure[class]{margin:0 0 56px}
+  .touch figure[class]{display:block;margin:0 0 56px}
   .touch figcaption{padding:14px var(--gap) 0!important}
   .f-boards{margin-left:18vw!important}
   .f-boards figcaption{padding-left:0!important}
