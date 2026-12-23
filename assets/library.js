@@ -37,4 +37,5 @@
   for (const n of ["pointerdown", "keydown"]) addEventListener(n, () => document.documentElement.classList.toggle("by-hand", n === "pointerdown"), true)
   const asked = () => { const d = document.getElementById(location.hash.slice(1))?.closest("details"); if (d) d.open = true } // a link to one document opens it
   addEventListener("hashchange", asked); asked()
+  addEventListener("click", (e) => { if (e.target.closest("a")?.hash === location.hash) asked() }) // the same link again: the address stays, so nothing else tells
 })()
