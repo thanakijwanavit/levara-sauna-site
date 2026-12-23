@@ -19,7 +19,7 @@ def pic(name, alt, sizes="100vw", eager=False, cls="", tall=True):
     """A wide picture, with its own tall version for a phone."""
     load = 'fetchpriority="high"' if eager else 'loading="lazy" decoding="async"'
     c = f' class="{cls}"' if cls else ""
-    t = f'<source media="(max-aspect-ratio: 86/100)" type="image/webp" srcset="assets/img/{name}-tall-780.webp 780w, assets/img/{name}-tall-1024.webp 1024w" sizes="125vw" width="1024" height="1536">' if tall else ""
+    t = f'<source media="(max-aspect-ratio: 86/100)" type="image/webp" srcset="assets/img/{name}-tall-780.webp 780w, assets/img/{name}-tall-1024.webp 1024w" sizes="165vw" width="1024" height="1536">' if tall else ""
     return (f'<picture>{t}<img{c} src="assets/img/{name}-wide-1672.webp" srcset="assets/img/{name}-wide-1100.webp 1100w, assets/img/{name}-wide-1672.webp 1672w" '
             f'sizes="{sizes}" width="1672" height="941" alt="{e(alt)}" {load}></picture>')
 
@@ -68,7 +68,7 @@ def home(L):
     i = 0 if L == "en" else 1
     docs = "docs.html" if L == "en" else "docs-th.html"
     out = [head(L, "index", W["title"][i], W["desc"][i],
-        '<link rel="preload" as="image" type="image/webp" media="(max-aspect-ratio: 86/100)" imagesrcset="assets/img/pool-tall-780.webp 780w, assets/img/pool-tall-1024.webp 1024w" imagesizes="125vw" fetchpriority="high">\n'
+        '<link rel="preload" as="image" type="image/webp" media="(max-aspect-ratio: 86/100)" imagesrcset="assets/img/pool-tall-780.webp 780w, assets/img/pool-tall-1024.webp 1024w" imagesizes="165vw" fetchpriority="high">\n'
         '<link rel="preload" as="image" type="image/webp" media="(min-aspect-ratio: 86/100)" imagesrcset="assets/img/pool-wide-1100.webp 1100w, assets/img/pool-wide-1672.webp 1672w" imagesizes="100vw" fetchpriority="high">\n')]
     out.append(f'<body>\n<a class="skip" href="#plan">{t("skip")}</a>\n<main>\n<section class="walk" aria-label="{t("walk")}">\n<div class="stage">')
     out.append(f'<div class="head"><a class="mark" href="#top" aria-label="{t("mark")}">{t("mark")}</a><nav aria-label="{t("nav")}"><a href="{docs}">{t("library")}</a><a href="{"index-th.html" if L == "en" else "index.html"}" lang="{"th" if L == "en" else "en"}" hreflang="{"th" if L == "en" else "en"}">{"ไทย" if L == "en" else "English"}</a></nav></div>')
@@ -91,7 +91,7 @@ def home(L):
     out.append(f'''<section class="touch"><h2>{t("touch")}</h2>
 {fig("f-handle", one("close-handle", W["a-handle"][i], 780, 1024, 1024, 1536, "(max-width:760px) 125vw, 38vw"), t("c-handle"))}
 {fig("f-boards", one("close-boards", W["a-boards"][i], 1100, 1672, 1672, 941, "(max-width:760px) 104vw, 52vw"), t("c-boards"))}
-{fig("f-floor", one("close-floor", W["a-floor"][i], 1100, 1672, 1672, 941, "(max-width:760px) 130vw, 46vw"), t("c-floor"))}
+{fig("f-floor", one("close-floor", W["a-floor"][i], 1100, 1672, 1672, 941, "(max-width:760px) 142vw, 46vw"), t("c-floor"))}
 {fig("f-towel", one("close-towel", W["a-towel"][i], 780, 1024, 1024, 1536, "(max-width:760px) 96vw, 34vw"), t("c-towel"))}
 </section>''')
     out.append(f'''<section class="stones">{one("stones-dry", W["a-stones"][i], 1100, 1672, 1672, 941, "(max-width:760px) 410vw, 100vw")}{one("stones-steam", "", 1100, 1672, 1672, 941, "(max-width:760px) 410vw, 100vw", "steam")}

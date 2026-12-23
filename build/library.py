@@ -97,7 +97,7 @@ def render(f, L):
 
 def table(head, rows, L, cls=""):
     n = len(head)
-    body = "".join("<tr>" + "".join((f'<th scope="row">{c}</th>' if i == 0 and c else f"<td>{c}</td>") for i, c in enumerate((r + [""] * n)[:n])) + "</tr>" for r in rows)
+    body = "".join("<tr>" + "".join((f'<th scope="row">{c}</th>' if i == 0 and c else f'<td{f" data-h={chr(34)}{head[i]}{chr(34)}" if cls == "big" else ""}>{c}</td>') for i, c in enumerate((r + [""] * n)[:n])) + "</tr>" for r in rows)
     return f'<div class="wide {cls}" role="region" tabindex="0" aria-label="{W["scroll"][L == "th"]}"><table><thead><tr>{"".join(f"<th scope=col>{c}</th>" for c in head)}</tr></thead><tbody>{body}</tbody></table></div>'
 
 

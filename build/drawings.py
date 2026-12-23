@@ -30,7 +30,7 @@ def plan_svg(L):
     room = lambda k, body: f'<g class="room" role="button" tabindex="0" data-room="{k}" aria-pressed="false" aria-label="{t(k)}">{body}</g>'
     num = lambda s: f"{s} {m}"
     dim = lambda x1, y1, x2, y2: f'<path d="M{x1} {y1}L{x2} {y2}" stroke="#465754" stroke-width="1"/><path d="M{x1 - 4} {y1 + 4}l8 -8M{x2 - 4} {y2 + 4}l8 -8" stroke="#14201f" stroke-width="1.6"/>'
-    waves = "".join(f'<path d="M{x} {y}q9 -5 18 0t18 0" fill="none" stroke="#e4f0f0" stroke-width="1.4" opacity=".8"/>' for x, y in ((92, 336), (210, 352), (318, 333), (402, 354), (20, 361), (150, 366)))
+    waves = "".join(f'<path d="M{x} {y}q9 -5 18 0t18 0" fill="none" stroke="#e4f0f0" stroke-width="1.4" opacity=".8"/>' for x, y in ((92, 336), (210, 352), (318, 333), (402, 354), (150, 366)))
     return f'''<svg class="drawing" viewBox="-24 -94 566 506" role="group" aria-label="{t("title")}">
 <rect x="-16" y="318" width="494" height="56" fill="#2f6f7a"/>{waves}<text class="on" x="-4" y="364">{t("pool")}</text>
 <rect x="-16" y="-16" width="494" height="327" fill="#14201f"/>
