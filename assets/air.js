@@ -1,11 +1,14 @@
 // Air and water. A canvas lies over a finished picture and draws the same picture again, with what moves in it:
-// hot air from 60 degrees on, steam over the stones, the surface of the pool. Without WebGL the plain pictures stay.
+// hot air from 60 degrees on, steam over the stones, the surface of the pool, leaves in the wind. A depth map lets near things
+// move against far things under the hand (assets/depth: red is near, green is leaves). Without WebGL the plain pictures stay.
 (() => {
   const calm = matchMedia("(prefers-reduced-motion: reduce)")
   const VS = `#version 300 es
 in vec2 a;out vec2 p;void main(){p=vec2(a.x,1.-a.y);gl_Position=vec4(a*2.-1.,0,1);}`
   const LIB = `#version 300 es
-precision highp float;in vec2 p;out vec4 o;uniform vec4 F;uniform float T,Q,R;
+precision highp float;in vec2 p;out vec4 o;uniform vec4 F,Y;uniform float T,Q,R;uniform sampler2D Z;
+// where the eye finds this point of the picture when it moves aside by Y.xy; what lies at depth Y.z stands still
+vec2 eye(vec2 b){vec2 u=b;for(int i=0;i<6;i++)u=b+Y.xy*(textureLod(Z,u,0.).r-Y.z);return u;}
 float lod(sampler2D t){return max(0.,log2(float(textureSize(t,0).x)*F.z/R));} // one size of the picture for every pixel, else some jump to a coarse copy
 float hs(ivec2 v){uvec2 q=uvec2(v)*uvec2(1597334677u,3812015801u);return float((q.x^q.y)*1597334677u)/4294967295.;} // whole numbers: neighbours agree exactly
 float n(vec2 v){vec2 c=floor(v),f=clamp(v-c,0.,1.);ivec2 i=ivec2(c);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+ivec2(1,0)),f.x),mix(hs(i+ivec2(0,1)),hs(i+1),f.x),f.y);}
@@ -13,7 +16,8 @@ float fb(vec2 v){return n(v)*.52+n(v*2.1+7.)*.3+n(v*4.3+3.)*.18;}`
   // Rooms and pool. A heat, H stones (x, y, half width), S steam, M hand, W water, B water fields, N what stands before the water, C rings
   const ROOM = LIB + `
 uniform sampler2D I;uniform float A,S,W;uniform vec3 H,M,C[6];uniform vec4 B[3],N;
-void main(){vec2 u=F.xy+p*F.zw,a=vec2(u.x*Q,u.y);vec3 add=vec3(0);float mul=1.;vec2 s=u;
+void main(){vec2 u=eye(F.xy+p*F.zw),a=vec2(u.x*Q,u.y);vec3 add=vec3(0);float mul=1.;vec2 s=u;
+if(Y.w>0.){float g=textureLod(Z,u,0.).g*Y.w*(.3+1.1*n(vec2(T*.23+a.x*.8,3.)));s+=g*vec2(n(vec2(a.x*3.+T*.4,a.y*3.-T*.3))-.5+(n(vec2(a.x*12.-T*1.1,a.y*10.+T*.8))-.5)*.6,(n(vec2(a.x*5.+9.,a.y*5.+T*.5))-.5)*.7);}
 if(A>0.){float r=n(vec2(a.x*8.,a.y*15.+T*1.5))-.5,q=n(vec2(a.x*19.+7.,a.y*33.+T*3.1))-.5;
 float h=(H.y-u.y)/.5,w=(u.x-H.x)/(H.z*(1.+1.5*max(h,0.)));float k=H.z>0.?exp(-w*w*1.5)*smoothstep(-.02,.06,h)*(1.-smoothstep(.3,1.,h)):0.;
 float m=M.z*exp(-dot(vec2((u.x-M.x)*Q,u.y-M.y),vec2((u.x-M.x)*Q,u.y-M.y))*26.);
@@ -31,7 +35,7 @@ o=vec4(textureLod(I,s,lod(I)).rgb*mul,1.);o.rgb+=add*(1.-o.rgb);}`
   const STONES = LIB + `
 uniform sampler2D D,S;uniform float M,E,X;
 vec3 df(vec2 q,float l){return textureLod(S,q,l).rgb-textureLod(D,q,l).rgb;}
-void main(){vec2 u=F.xy+p*F.zw,a=vec2(u.x*Q,u.y);
+void main(){vec2 u=eye(F.xy+p*F.zw),a=vec2(u.x*Q,u.y);
 float w=n(vec2(a.x*9.,a.y*15.+T*1.9))-.5;vec2 b=u+vec2(w*.0024*(1.-smoothstep(.4,.8,u.y)),0.);
 float rise=smoothstep(0.,.3,u.y-(.66-E*.62)),near=.62+.38*exp(-pow((u.x-X)/.22,2.));
 vec3 c=textureLod(D,b,lod(D)).rgb,soft=df(u,5.);c+=(textureLod(S,b,lod(D)).rgb-c-soft)*clamp(M,0.,1.)*mix(rise*.45,1.,smoothstep(.42,.66,u.y));
@@ -63,7 +67,7 @@ o=vec4(c+st*(1.-c*.7),1.);}`
       if (!img.complete || !img.naturalWidth) return null
       const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t)
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D)
-      for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v)
+      for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT], [gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT], [gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v)
       textures.set(key, t); return t
     }
     it.fit = (img, px, py) => { // the same crop as object-fit: cover
@@ -73,41 +77,76 @@ o=vec4(c+st*(1.-c*.7),1.);}`
       const w = Math.max(W, H * ratio), h = w / ratio, x = (W - w) * px, y = (H - h) * py
       it.map = [-x / w, -y / h, W / w, H / h]; gl.uniform4fv(loc.F, it.map); gl.uniform1f(loc.Q, ratio); gl.uniform1f(loc.R, canvas.width)
     }
+    it.picture = (img, head, stand) => { // a picture and its depth, seen from where the eye is; false while it loads
+      const t = it.texture(img); if (!t) return false
+      const map = depth(img), z = map && it.texture(map), [x, y] = head.step(stand, canvas.clientWidth < 760), ratio = img.naturalWidth / img.naturalHeight
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, z || t); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); it.fit(img, 0.5, 0.5)
+      gl.uniform4f(loc.Y, z ? x * 0.03 / ratio : 0, z ? y * 0.017 : 0, map ? map.focus : 0, z ? 0.006 * head.power : 0)
+      return true
+    }
     return it
+  }
+  // One depth map for every picture. FOCUS: the depth that stands still, which is the wall with the door
+  const FOCUS = { "pool-wide": 0.25, "pool-tall": 0.17, "door1-wide": 0.46, "door1-tall": 0.58, "infrared-wide": 0.3, "infrared-tall": 0.2, "door3-wide": 0.33, "door3-tall": 0.25,
+    "hot-wide": 0.3, "hot-tall": 0.18, "look-wide": 0.51, "look-tall": 0.59, "water-wide": 0.85, "water-tall": 0.85, "vestibule-wide": 0.4, "vestibule-tall": 0.4, "stones-dry": 0.4 }
+  const maps = new Map()
+  const depth = (img) => {
+    const [, dir, name] = (img.currentSrc || img.src).match(/^(.*)img\/([a-z0-9]+-[a-z]+)-\d+\.webp/) || []
+    if (!(name in FOCUS)) return null
+    if (!maps.has(name)) { const m = new Image(); m.src = `${dir}depth/${name}.webp`; m.focus = FOCUS[name]; maps.set(name, m) }
+    return maps.get(name)
+  }
+  // The eye: it follows the pointer or the finger, and sways a little by itself. "power" goes to 0 while the walk moves on.
+  function eye(el) {
+    const v = { x: 0, y: 0, power: 0, then: 0 }; let tx = 0, ty = 0
+    const aim = (e) => { const r = el.getBoundingClientRect(); tx = Math.max(-1, Math.min(1, (e.clientX - r.left) / r.width * 2 - 1)); ty = Math.max(-1, Math.min(1, (e.clientY - r.top) / r.height * 2 - 1)) }
+    const home = (e) => { if (e.type === "pointerleave" || e.pointerType !== "mouse") tx = ty = 0 }
+    for (const k of ["pointermove", "pointerdown"]) el.addEventListener(k, aim, { passive: true })
+    for (const k of ["pointerleave", "pointerup", "pointercancel"]) el.addEventListener(k, home, { passive: true })
+    v.step = (stand, touch) => {
+      const t = performance.now(), dt = Math.min(60, t - v.then); v.then = t
+      v.x += (tx - v.x) * (1 - Math.exp(-dt / 150)); v.y += (ty - v.y) * (1 - Math.exp(-dt / 150))
+      v.power += (stand - v.power) * (1 - Math.exp(-dt / (stand ? 380 : 70)))
+      const own = touch ? 0.62 : 0.3
+      return [(v.x * (1 - own * 0.4) + own * Math.sin(t / 2300)) * v.power, (v.y * 0.8 + own * 0.5 * Math.sin(t / 3100 + 1)) * v.power]
+    }
+    return v
   }
   const layer = () => { const c = document.createElement("canvas"); c.className = "air"; c.setAttribute("aria-hidden", "true"); return c }
 
   // ---- the walk
   const stage = document.querySelector(".stage"), cams = [...document.querySelectorAll(".scene .cam")]
+  const NAMES = ["F", "T", "Q", "R", "A", "S", "W", "H", "M", "B", "N", "C", "Y", "Z"]
   const SPOTS = { // in shares of the picture
-    wide: { 0: { water: [[0, 0.811, 1, 1]] }, 3: { heat: [0, 0, 0] }, 4: { heat: [0.705, 0.765, 0.085] }, 5: { heat: [0.722, 0.655, 0.075] },
+    wide: { 0: { water: [[0, 0.811, 1, 1]] }, 1: {}, 2: {}, 7: {}, 3: { heat: [0, 0, 0] }, 4: { heat: [0.705, 0.765, 0.085] }, 5: { heat: [0.722, 0.655, 0.075] },
       6: { water: [[0.101, 0.58, 0.345, 0.862], [0.366, 0.58, 0.634, 0.862], [0.655, 0.58, 0.905, 0.862]], front: [0.732, 0.785, 1, 1] } },
-    tall: { 0: { water: [[0, 0.709, 1, 1]] }, 3: { heat: [0, 0, 0] }, 4: { heat: [0.88, 0.735, 0.13] }, 5: { heat: [0.9, 0.63, 0.12] },
+    tall: { 0: { water: [[0, 0.709, 1, 1]] }, 1: {}, 2: {}, 7: {}, 3: { heat: [0, 0, 0] }, 4: { heat: [0.88, 0.735, 0.13] }, 5: { heat: [0.9, 0.63, 0.12] },
       6: { water: [[0.045, 0.538, 0.166, 0.79], [0.206, 0.538, 0.796, 0.79], [0.83, 0.538, 0.95, 0.79]], front: [0.63, 0.695, 1, 1] } } }
-  let room, sheet, at = -1, temp = 26, ask = 0, seen = true, hand = [0, 0, 0], ringAt = 0
+  let room, sheet, head, stand = 1, at = -1, temp = 26, ask = 0, seen = true, hand = [0, 0, 0], ringAt = 0
   const rings = new Float32Array(18), pads = Array.from({ length: 3 }, () => [2, 2, 2, 2])
   const now = () => performance.now() / 1000 % 3600 + 10
   const spot = (i) => SPOTS[stage.clientWidth / stage.clientHeight < 0.86 ? "tall" : "wide"][i]
   function draw() {
     ask = 0
     const s = spot(at); if (!s || !seen || calm.matches || room.lost) { sheet.style.visibility = "hidden"; return }
-    const img = cams[at].querySelector(":scope > picture img"), t = room.texture(img), { gl, loc } = room
+    const img = cams[at].querySelector(":scope > picture img"), { gl, loc } = room
     ask = requestAnimationFrame(draw)
-    if (!t) return
-    gl.bindTexture(gl.TEXTURE_2D, t); room.fit(img, 0.5, 0.5)
+    if (!room.picture(img, head, stand)) return
     const heat = s.heat ? Math.min(1, Math.max(0, (temp - 54) / 36)) : 0
     gl.uniform1f(loc.T, now()); gl.uniform1f(loc.A, heat ? 0.0004 + 0.0006 * heat : 0); gl.uniform1f(loc.S, 0.42 * heat)
     gl.uniform3fv(loc.H, s.heat || [0, 0, 0]); gl.uniform1f(loc.W, s.water ? 1 : 0)
     gl.uniform4fv(loc.B, (s.water || []).concat(pads).slice(0, 3).flat()); gl.uniform4fv(loc.N, s.front || [2, 2, 2, 2])
     hand[2] *= 0.965; gl.uniform3fv(loc.M, hand); gl.uniform3fv(loc.C, rings)
     gl.drawArrays(gl.TRIANGLES, 0, 3); sheet.style.visibility = "inherit"
+    if (head.power > 0.95 && cams[at + 1]) { const p = cams[at + 1].querySelector(":scope > picture img"), m = room.texture(p) && depth(p); if (m) room.texture(m) } // the next room is ready before the way leads there
   }
   const wake = () => { if (!ask && room) ask = requestAnimationFrame(draw) }
   function start() {
-    sheet = layer(); room = make(sheet, ROOM, ["F", "T", "Q", "R", "A", "S", "W", "H", "M", "B", "N", "C"])
+    sheet = layer(); room = make(sheet, ROOM, NAMES)
     if (!room) return
+    head = eye(stage); room.gl.uniform1i(room.loc.Z, 1)
     stage.air = (i, j, u, t) => { // the walk says where it is
-      temp = t; const a = spot(i), b = spot(j), k = u < 0.5 ? (a ? i : b ? j : -1) : (b ? j : a ? i : -1)
+      temp = t; stand = +(i === j); const a = spot(i), b = spot(j), k = u < 0.5 ? (a ? i : b ? j : -1) : (b ? j : a ? i : -1)
       if (k !== at) { at = k; if (k >= 0) cams[k].querySelector(":scope > picture").after(sheet) }
       wake()
     }
@@ -126,14 +165,16 @@ o=vec4(c+st*(1.-c*.7),1.);}`
   // ---- the stones
   const stones = document.querySelector(".stones"), pics = stones.querySelectorAll("img")
   function steam() {
-    const c = layer(), it = make(c, STONES, ["F", "T", "Q", "R", "D", "S", "M", "E", "X"]); if (!it) return
+    const c = layer(), it = make(c, STONES, ["F", "T", "Q", "R", "D", "S", "M", "E", "X", "Y", "Z"]); if (!it) return
     let live = false, req = 0, t0 = -99, x = 0.5, m = 0.12
-    pics[1].after(c); const { gl, loc } = it; gl.uniform1i(loc.D, 0); gl.uniform1i(loc.S, 1)
+    pics[1].after(c); const { gl, loc } = it; const head = eye(stones); gl.uniform1i(loc.D, 0); gl.uniform1i(loc.S, 1); gl.uniform1i(loc.Z, 2)
     const frame = () => {
       req = 0; if (!live || calm.matches || it.lost) { c.style.visibility = "hidden"; return }
       req = requestAnimationFrame(frame)
       const d = it.texture(pics[0]), s = it.texture(pics[1]); if (!d || !s) return
-      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, s); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, d)
+      const map = depth(pics[0]), z = map && it.texture(map), [ex, ey] = head.step(1, c.clientWidth < 760), ratio = pics[0].naturalWidth / pics[0].naturalHeight
+      gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, z || d); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, s); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, d)
+      gl.uniform4f(loc.Y, z ? ex * 0.034 / ratio : 0, z ? ey * 0.02 : 0, map ? map.focus : 0, 0)
       it.fit(pics[0], c.clientWidth < 761 ? 0.42 : 0.5, 0.5)
       const e = performance.now() / 1000 - t0, want = e < 0.45 ? 1.25 : e < 4.6 ? 1 : 0.12
       m += (want - m) * (want > m ? 0.09 : 0.016)
@@ -143,5 +184,20 @@ o=vec4(c+st*(1.-c*.7),1.);}`
     stones.addEventListener("pour", (e) => { t0 = performance.now() / 1000; x = e.detail == null || !it.map ? 0.46 : it.map[0] + e.detail * it.map[2] })
     new IntersectionObserver((v) => { live = v[0].isIntersecting; if (live && !req) req = requestAnimationFrame(frame) }, { rootMargin: "20%" }).observe(stones)
   }
-  try { start(); steam() } catch (err) { console.warn("still pictures:", err.message) }
+  // ---- the room view beside the plan
+  function view() {
+    const box = document.querySelector(".view .shot"), c = layer(), it = make(c, ROOM, NAMES); if (!it) return
+    const { gl, loc } = it, head = eye(box); let live = false, req = 0, was, since = 0
+    box.append(c); gl.uniform1i(loc.Z, 1)
+    const frame = () => {
+      req = 0; if (!live || calm.matches || it.lost) { c.style.visibility = "hidden"; return }
+      req = requestAnimationFrame(frame)
+      const img = box.querySelector("img.on"), t = performance.now()
+      if (img !== was) { was = img; since = t; head.power = 0 } // another room: first the plain pictures change, then this one moves
+      if (!img || t - since < 540 || !it.picture(img, head, 1)) { c.style.visibility = "hidden"; return }
+      gl.uniform1f(loc.T, now()); gl.drawArrays(gl.TRIANGLES, 0, 3); c.style.visibility = "visible"
+    }
+    new IntersectionObserver((v) => { live = v[0].isIntersecting; if (live && !req) req = requestAnimationFrame(frame) }).observe(box)
+  }
+  try { start(); steam(); view() } catch (err) { console.warn("still pictures:", err.message) }
 })()

@@ -192,11 +192,11 @@
     if (r.bottom < innerHeight * 0.9 || r.top > innerHeight * 0.1 || e.altKey || e.metaKey || e.ctrlKey || e.target.closest("input,select,textarea,[role=dialog]")) return
     if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); const d = e.key === "ArrowRight" ? 1 : -1; if (d > 0 && now === scenes.length - 1) again(); else glide(target(d)) }
   })
-  // the whole view follows the pointer a little, as a head does
+  // the whole view follows the pointer a little, as a head does; the depth of each room follows in air.js
   const look = { x: 0, y: 0, tx: 0, ty: 0, on: 0 }
   const follow = () => {
     look.x += (look.tx - look.x) * 0.12; look.y += (look.ty - look.y) * 0.12
-    world.style.transform = `translate3d(${(look.x * -W * 0.011).toFixed(2)}px,${(look.y * -H * 0.009).toFixed(2)}px,0) scale(1.024)`
+    world.style.transform = `translate3d(${(look.x * -W * 0.006).toFixed(2)}px,${(look.y * -H * 0.006).toFixed(2)}px,0) scale(1.04)`
     look.on = Math.abs(look.tx - look.x) + Math.abs(look.ty - look.y) > 0.002 ? requestAnimationFrame(follow) : 0
   }
   stage.addEventListener("pointermove", (e) => {

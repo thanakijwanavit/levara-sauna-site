@@ -61,7 +61,7 @@ SCENES = [
      "text": ("You are in the passage, 1.05 metres wide. The pool window is behind you.", "คุณอยู่ในโถงกว้าง 1.05 เมตร หน้าต่างริมสระอยู่ด้านหลัง"),
      "next": ("Open the first door", "เปิดประตูบานแรก"), "alt": ("Glass door with a hinoki frame, a bench with towels beside it", "ประตูกระจกกรอบไม้ฮิโนกิ ข้าง ๆ มีม้านั่งและผ้าเช็ดตัว")},
     {"id": "infrared", "pic": "infrared", "title": ("The infrared room", "ห้องอินฟราเรด"),
-     "text": ("Dark panels warm your body more than the air. The room works at 45 to 60 °C.", "แผงสีเข้มให้ความร้อนกับร่างกายมากกว่าอากาศ ห้องนี้อยู่ที่ 45 ถึง 60 °C"),
+     "text": ("Infrared panels warm your body more than the air. The room works at 45 to 60 °C.", "แผงอินฟราเรดให้ความร้อนกับร่างกายมากกว่าอากาศ ห้องนี้อยู่ที่ 45 ถึง 60 °C"),
      "next": ("Turn right", "เลี้ยวขวา"), "alt": ("Infrared room in pale hinoki with an L-shaped bench and three dark panels", "ห้องอินฟราเรดไม้ฮิโนกิสีอ่อน ม้านั่งรูปตัวแอล และแผงสีเข้มสามแผง")},
     {"id": "two", "pic": "door3", "title": ("The second door", "ประตูบานที่สอง"),
      "text": ("It joins the two saunas, so you go from warm to hot without stepping out.", "เชื่อมซาวน่าสองห้อง เดินจากอุ่นไปร้อนได้โดยไม่ต้องออกไปข้างนอก"),

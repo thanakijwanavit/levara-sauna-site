@@ -33,6 +33,7 @@ On a phone: own tall pictures, figure and plan at the top, words and button at t
 - **A turn** is one pan of 700 ms from wall to wall. The two pictures are two sides of one room and meet in a corner. It blurs sideways, never fades, and cannot stop half way.
 - **Words** wait until the picture stands, then come in 220 ms.
 - **Heat** is felt from 60 degrees on: the air shimmers, the edges of the picture warm up, steam moves over the stones.
+- **Depth**: near things move against far things, with the pointer, with a finger, and slowly by themselves. The wall with the door stands still, so the door fits its frame. The move stops as soon as the walk goes on.
 - With reduced motion the eight pictures change without any of this.
 
 ## Never
