@@ -122,7 +122,7 @@ def page(L, head, editor):
     det = []
     for f in docs:
         body = render(f, "en" if f.endswith("-th-v2.md") else L, L)
-        det.append(f'<details id="{re.sub("[^a-z0-9]+", "-", re.sub("-th(-v[0-9])?$", "", pathlib.Path(f).stem.lower()))}"><summary><span>{e(NAMES[f][i])}</span><em>{t("v4") if f in V4 else t("v1")}</em></summary><div class="doc">{body}<p><a href="{f}">{t("get")}</a> ({size(f)})</p></div></details>')
+        det.append(f'<details id="{re.sub("[^a-z0-9]+", "-", re.sub("-th(-v[0-9])?$", "", pathlib.Path(f).stem.lower()))}"><summary><h3>{e(NAMES[f][i])}</h3><em>{t("v4") if f in V4 else t("v1")}</em></summary><div class="doc">{body}<p><a href="{f}">{t("get")}</a> ({size(f)})</p></div></details>')
     o.append(f'<section id="docs" class="docs"><div class="side"><h2>{t("docs")}</h2><p class="hint">{t("docs-p")}</p></div><div>{"".join(det)}</div></section>')
     row = lambda f, name: [f'<a href="{f}">{e(name)}</a>', size(f)]
     o.append(f'<section id="files" class="files"><h2>{t("files")}</h2>{table([t("file"), t("size")], [row(f, n[i]) for f, n in PDF], L, "pdf")}')
