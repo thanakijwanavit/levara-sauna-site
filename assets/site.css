@@ -85,7 +85,7 @@ button,input{font:inherit;color:inherit}
 }
 
 /* what your hands meet */
-.touch{padding:clamp(88px,13vw,200px) 0 clamp(80px,10vw,150px);display:grid;grid-template-columns:var(--gap) repeat(12,minmax(0,1fr)) var(--gap);column-gap:clamp(12px,1.6vw,26px);align-items:start}
+.touch{padding:clamp(88px,13vw,200px) 0 clamp(80px,10vw,150px);display:grid;--col:clamp(12px,1.6vw,26px);grid-template-columns:calc(var(--gap) - var(--col)) repeat(12,minmax(0,1fr)) calc(var(--gap) - var(--col));column-gap:var(--col);align-items:start}
 .touch h2{grid-column:2/9;grid-row:1}
 .touch figure{margin:0}
 .touch .im{overflow:hidden}
@@ -226,19 +226,22 @@ button.twb-launcher:hover,button.twb-launcher:focus-visible{opacity:1!important}
   .plan{grid-template-columns:minmax(0,1fr);padding-inline:0;gap:26px}
   .plan header{display:block;padding:0 var(--gap)}
   .plan header p{margin-top:18px}
-  .plan .sheet{padding:0 12px}
+  .plan .sheet{padding:0 var(--gap)}
   .view .shot{aspect-ratio:1/1}
-  .view h3,.view .facts,.plan .note{margin-inline:var(--gap)}
+  .view h3,.view .facts{margin-inline:var(--gap)}
   .stand .top{gap:26px}
   .foot .lines{width:122vw;right:-46vw;top:auto;bottom:-30px;opacity:.6}
   .foot{padding-bottom:78vw}
-  .sky{height:64vh;height:64svh;min-height:430px}
-  .sky img{object-position:50% 40%}
+  /* the doors stay free: the picture ends above, the heading stands on the water */
+  .sky{height:82vh;height:82svh;min-height:540px;max-height:760px}
+  .sky img{height:78%;object-position:50% 40%}
+  .sky::after{background:linear-gradient(0deg,#0d1213 22%,rgba(13,18,19,.62) 33%,rgba(13,18,19,0) 52%)}
+  .sky .over{gap:26px}
   .bar{flex-direction:column;height:auto;margin-top:22px}
   .bar button{flex:none;height:calc(42px + var(--m)*1.15px);display:flex;justify-content:space-between;align-items:flex-start;gap:14px;transform-origin:0 50%}
   .bar button[aria-pressed=true],.bar button:hover{transform:none}
-  .bar button[aria-pressed=true]{box-shadow:inset 8px 0 0 #14100c}
-  .bar button[aria-pressed=true]{padding-left:22px}
+  .bar button[aria-pressed=true]{padding-left:42px}
+  .bar button[aria-pressed=true]::before{content:"";position:absolute;left:14px;top:16px;width:11px;height:11px;border:3px solid #fff;border-radius:50%;background:#0d1213} /* the same dot as in the plan */
   .step{grid-template-columns:minmax(0,1fr);margin-top:30px}
 }
 @media (prefers-reduced-motion:reduce){.js .glow::before{animation:none}*{transition-duration:.01ms!important;animation-duration:.01ms!important}.js .scene{transition:opacity .3s!important}}
@@ -250,13 +253,13 @@ button.twb-launcher:hover,button.twb-launcher:focus-visible{opacity:1!important}
 .stand{position:relative;padding-block:0 clamp(48px,5vw,80px)}
 .stand .top{position:absolute;z-index:2;left:0;top:clamp(60px,7vw,110px);width:56%;flex-direction:column;align-items:flex-start;gap:clamp(18px,2.4vw,34px)}
 .stand .reads{padding:0;margin:0}
-.stand svg{margin:0;padding-top:clamp(60px,7vw,110px);box-sizing:content-box}
+.stand svg{padding-top:clamp(60px,7vw,110px);box-sizing:content-box}
 .stand svg text{fill:#eef5f3;font-size:11px}
 .stand .fig path{fill:#f8fbfa;stroke:none}
 .stand .fig .towel{fill:#b7cbc8}
 .stand .note{padding:0 var(--gap);color:#c3d4d2}
 .stand .scroll{overflow:hidden}
-.stand svg{overflow:visible;max-width:calc((100vh - 40px)*1.9);margin-left:auto}
+.stand svg{overflow:visible;width:calc(100% - var(--gap));max-width:calc((100vh - 40px)*1.9);margin:0 var(--gap) 0 auto} /* the wall ends on the margin, the ground runs on */
 .drawing{max-height:calc(100vh - 60px)}
 .bar small{font-size:1rem;display:block}
 .strip,.ties{display:none}
@@ -291,11 +294,10 @@ button.twb-launcher:hover,button.twb-launcher:focus-visible{opacity:1!important}
 @media (max-width:760px){
   .drawing .nm{font-size:21px}.drawing .tp{font-size:31px}.drawing .dm text{font-size:21px}.drawing .on{font-size:21px}
   .stand .top{position:static;width:auto;padding-top:80px}
-  .stand svg{width:203%;max-width:none;margin:28px 0 0 -102%;padding:0}
+  .stand svg{width:190%;max-width:none;margin:28px 0 0 calc(-90% - var(--gap));padding:0}
   .bar small{display:inline}
-  .plan .sheet .note{margin-inline:calc(var(--gap) - 12px)}
   button.twb-launcher{right:0!important;bottom:max(2px,env(safe-area-inset-bottom))!important}
   button.twb-launcher svg{width:14px!important;height:14px!important;margin:0 3px 0 auto!important}
-  .stand svg text{font-size:15.5px}
+  .stand svg text{font-size:16.5px}
   .bar button span{flex:1}
 }

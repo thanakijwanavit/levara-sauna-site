@@ -14,7 +14,7 @@ def mini_svg(cls, cone):
     if cone:
         me = '<g class="me" transform="translate(231 390) rotate(-90)"><path class="v" d="M0 0L88 -46V46Z"/><circle class="p" r="17"/></g>'
         return f'<svg class="{cls}" viewBox="-6 -6 474 424" aria-hidden="true"><path class="w" d="{WALLS}"/><path class="l" d="M63 295H399M0 345H462"/>{me}</svg>'
-    return f'<svg class="{cls}" viewBox="-6 -6 474 308" style="max-width:380px;width:100%;margin-bottom:22px" aria-hidden="true">{fills}<path d="{WALLS}" fill="none" stroke="#0d1213" stroke-width="7"/><path d="M63 295H399" stroke="#e8f3f3" stroke-width="4"/><circle class="me" r="15" fill="#0d1213" stroke="#fff" stroke-width="5" style="transition:transform .9s cubic-bezier(.4,0,.2,1)"/></svg>'
+    return f'<svg class="{cls}" viewBox="3.5 -6 468 308" style="max-width:380px;width:100%;margin-bottom:22px" aria-hidden="true">{fills}<path d="{WALLS}" fill="none" stroke="#0d1213" stroke-width="7"/><path d="M63 295H399M462 203V283" stroke="#e8f3f3" stroke-width="4"/><circle class="me" r="15" fill="#0d1213" stroke="#fff" stroke-width="5" style="transition:transform .9s cubic-bezier(.4,0,.2,1)"/></svg>'
 
 
 def lines_svg():
@@ -31,7 +31,7 @@ def plan_svg(L):
     num = lambda s: f"{s} {m}"
     dim = lambda x1, y1, x2, y2: f'<path d="M{x1} {y1}L{x2} {y2}" stroke="#465754" stroke-width="1"/><path d="M{x1 - 4} {y1 + 4}l8 -8M{x2 - 4} {y2 + 4}l8 -8" stroke="#14201f" stroke-width="1.6"/>'
     waves = "".join(f'<path d="M{x} {y}q9 -5 18 0t18 0" fill="none" stroke="#e4f0f0" stroke-width="1.4" opacity=".8"/>' for x, y in ((92, 336), (210, 352), (318, 333), (402, 354), (150, 366)))
-    return f'''<svg class="drawing" viewBox="-24 -94 566 506" preserveAspectRatio="xMinYMid" role="group" aria-label="{t("title")}">
+    return f'''<svg class="drawing" viewBox="-16 -94 558 512" preserveAspectRatio="xMinYMid" role="group" aria-label="{t("title")}">
 <rect x="-16" y="318" width="494" height="56" fill="#2f6f7a"/>{waves}<text class="on" x="-4" y="364">{t("pool")}</text>
 <rect x="-16" y="-16" width="494" height="327" fill="#14201f"/>
 {room("passage", '<rect class="fill" x="0" y="190" width="462" height="105" fill="#c4dcdd"/><rect x="166" y="195" width="130" height="37" fill="#e9d0a6"/><path d="M166 204h130M166 213.500h130M166 223h130" stroke="#b18a55" stroke-width=".9"/><rect class="ring" x="2" y="192" width="458" height="101"/>' + f'<text class="nm" x="160" y="282">{t("passage")} <tspan class="tp" dx="4">26°</tspan></text>')}
@@ -45,7 +45,7 @@ def plan_svg(L):
 <g fill="#14201f" pointer-events="none"><path d="M105 160l7 -13 7 13zM204 85l13 7 -13 7zM343 140l7 13 7 -13zM140 239l-13 7 13 7z"/></g>
 {dim(0, -30, 231, -30)}{dim(231, -30, 462, -30)}{dim(500, 0, 500, 190)}{dim(500, 190, 500, 295)}{dim(0, 392, 462, 392)}
 <text class="nm" x="0" y="-64">{t("infrared")} <tspan class="tp" dx="4">55°</tspan></text><text class="nm" x="462" y="-64" text-anchor="end">{t("hot")} <tspan class="tp" dx="4">85°</tspan></text>
-<g class="dm"><text x="115" y="-36" text-anchor="middle">2.31</text><text x="347" y="-36" text-anchor="middle">2.31</text><text x="508" y="100">1.90</text><text x="508" y="248">1.05</text><text x="231" y="408" text-anchor="middle">{num("4.62")}</text></g>
+<g class="dm"><text x="115" y="-36" text-anchor="middle">2.31</text><text x="347" y="-36" text-anchor="middle">2.31</text><text x="508" y="100">1.90</text><text x="508" y="248">1.05</text><text x="231" y="413" text-anchor="middle">{num("4.62")}</text></g>
 </svg>'''
 
 
@@ -54,9 +54,9 @@ def section_svg(L):
     boards = "".join(f"M109 {y}H295" for y in range(135, 350, 10))
     vert = "".join(f"M{x} 0V350" for x in range(12, 100, 10))
     water = "".join(f'<path d="M{x} {y}h{w}" stroke="#7fb4b8" stroke-width="1" opacity=".55"/>' for x, y, w in ((-540, 372, 80), (-430, 378, 120), (-280, 373, 90), (-190, 384, 70), (-390, 389, 60), (-520, 392, 100), (-250, 394, 60)))
-    return f'''<svg viewBox="-560 -34 890 436" role="img" aria-label="{t("sect")}">
+    return f'''<svg viewBox="-560 -34 871 436" role="img" aria-label="{t("sect")}">
 <rect x="-2600" y="365" width="2520" height="40" fill="#2f6f7a"/>{water}
-<path d="M-80 350H-16V405H-80z" fill="#9fb0ac"/><path d="M-16 350H311V405H-16z" fill="#0c1f23"/>
+<path d="M-80 350H-16V405H-80z" fill="#9fb0ac"/><path d="M-16 350H2600V405H-16z" fill="#0c1f23"/>
 <path d="M-16 -16H311V0H-16zM-16 0H0V50H-16zM-16 300H0V350H-16zM295 0H311V350H295z" fill="#eef5f3"/>
 <rect x="0" y="0" width="101" height="350" fill="#24525a"/><path d="{vert}" stroke="#eef5f3" stroke-width=".5" opacity=".16"/>
 <rect x="109" y="125" width="186" height="225" fill="#d98a4a"/><path d="{boards}" stroke="#8a4d1e" stroke-width=".7" opacity=".55"/>

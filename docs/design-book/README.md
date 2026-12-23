@@ -13,6 +13,7 @@
 | Heat | 26° `#c4dcdd`, 55° `#ecc88f`, 85° `#ea8f4b`: the same three colours in the plan, the evening bar and the figure |
 | Pictures | photographic, eye height 1.55 m, one lens, blue hour outside and warm light inside. One scale model, so doors, benches and stones stay where the plan has them. No people |
 | Shape | square corners, no cards, no icons, no shadows. Full-bleed pictures beside quiet flat colour |
+| Edges | one margin, `--gap`: headings, the plan, the section and the loose pictures start or end on it. Full pictures touch the edge of the screen. Nothing stops in between |
 | Words | short and plain. The number first, then what it means for the body |
 
 ## Screens, and what a visitor can do there
@@ -25,7 +26,7 @@
 6. **An evening**: choose when the first heat starts; the light over the pool and five steps follow, with minutes and their sources. Names and times stand above their blocks, joined by a thin line, so a block of five minutes stays readable. First visit and cool-down can be changed.
 7. **The library** (`docs.html`): enlarge ten drawings (drag, wheel, pinch, keys), read 18 documents with real tables, download PDFs with their size.
 
-On a phone: own tall pictures (the infrared room shows its corner with a panel, the hot room its stones: `object-position` in `site.css`, which `air.js` reads), figure and plan at the top, words and button at the bottom, the evening as a column, the section cropped to the person.
+On a phone: own tall pictures (the infrared room shows its corner with a panel, the hot room its stones: `object-position` in `site.css`, which `air.js` reads), figure and plan at the top, words and button at the bottom, the evening as a column with its heading on the water, so both doors stay free, the section cropped to the person. The dot in the evening's list is the dot in its plan.
 
 ## Motion
 
