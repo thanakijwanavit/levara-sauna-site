@@ -16,7 +16,7 @@ W = {
     "c-handle": ("The door handle is wood. Wood takes up little heat, so you can hold it at 85 degrees.", "มือจับประตูเป็นไม้ เพราะไม้อมความร้อนน้อย จึงจับได้แม้ในห้องร้อน 85 องศา"),
     "c-boards": ("Hinoki boards, 100 mm wide and 12 to 15 mm thick. No varnish inside the saunas.", "แผ่นไม้ฮิโนกิ กว้าง 100 มม. หนา 12 ถึง 15 มม. ไม่เคลือบวานิชในห้องซาวน่า"),
     "c-floor": ("Floor slats of 20 mm with 10 mm gaps. Water runs through, and they lift out for cleaning.", "พื้นระแนงหนา 20 มม. เว้นร่อง 10 มม. น้ำไหลผ่านได้ และยกออกมาล้างได้"),
-    "c-towel": ("A shelf for towels and four to six hooks for robes, in the passage.", "ในโถงมีชั้นวางผ้าเช็ดตัว และขอแขวนเสื้อคลุมสี่ถึงหกตัว"),
+    "c-towel": ("Towels wait in the passage. The equipment list has a shelf for them and four to six hooks for robes.", "ผ้าเช็ดตัวเตรียมไว้ในโถง รายการอุปกรณ์มีชั้นวางผ้า และขอแขวนเสื้อคลุมสี่ถึงหกตัว"),
     "a-handle": ("Round wooden handle on a glass door with a hinoki frame", "มือจับไม้ทรงกลมบนประตูกระจกกรอบไม้ฮิโนกิ"),
     "a-boards": ("Close view of horizontal hinoki boards with fine grain", "ภาพใกล้ของแผ่นไม้ฮิโนกิแนวนอน เห็นลายไม้ละเอียด"),
     "a-floor": ("Drops of water on wooden floor slats, light under the bench behind", "หยดน้ำบนพื้นระแนงไม้ ด้านหลังมีไฟใต้ม้านั่ง"),
