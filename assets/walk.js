@@ -42,7 +42,7 @@
   let W = 1, H = 1, g = wide, name = "wide", leaves = {}, rise = [0, 0]
 
   // blur in the direction of the turn only, in eight steps
-  const defs = document.createElement("div"); defs.style.cssText = "position:absolute;width:0;height:0;overflow:hidden"
+  const defs = document.createElement("div"); defs.style.cssText = "position:absolute;width:0;height:0;overflow:hidden"; defs.setAttribute("aria-hidden", "true")
   world.before(defs)
   const smear = () => { defs.innerHTML = `<svg>${[1, 2, 3, 4, 5, 6, 7, 8].map((k) => `<filter id="pan${k}" x="-0.06" y="0" width="1.12" height="1" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="${(k * W / 620 + k * 0.35).toFixed(1)} 0"/></filter>`).join("")}</svg>` }
 

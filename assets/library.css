@@ -3,7 +3,7 @@
 .bar-top a{text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
 .bar-top a:hover{text-decoration:underline}
 .bar-top nav{display:flex;gap:28px}
-.lib h1{font-size:clamp(2.7rem,7.4vw,7rem);max-width:9ch}
+.lib h1{font-size:clamp(2.6rem,7vw,7rem);max-width:14ch}
 .lib h2{font-size:clamp(2rem,3.6vw,3.4rem)}
 .lead{display:grid;grid-template-columns:1.25fr 1fr;gap:clamp(28px,5vw,90px);align-items:end;padding:clamp(48px,7vw,110px) var(--gap) clamp(56px,7vw,110px)}
 .lead p{max-width:54ch}

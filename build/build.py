@@ -20,7 +20,7 @@ UNITS = r"°C|kW|W/m²K|kN/m²|mm|cm|m[²³]?|sqm|kg|KB|MB|metres|minutes|degree
 def nb(s):
     """A number stays on one line with its unit and with the other end of its range."""
     s = re.sub(r"(\d) (to|by|×|ถึง) (?=\d)", "\\1\u00a0\\2\u00a0", s)
-    s = re.sub(r"× (?=[LWH]? ?\d)", "×\u00a0", s)
+    s = re.sub(r"(×|over) (?=[LWH]? ?\d)", "\\1\u00a0", s)
     s = re.sub(r"(?<![\d.,])(\d{1,3}(?:\.\d+)?|R)([-–])(?=\d{1,3}(?:\.\d+)?(?![\d,]))", "\\1\\2\u2060", s)
     return re.sub(rf"(\d) (?=(?:{UNITS})(?![A-Za-z]))", "\\1\u00a0", s)
 
