@@ -98,8 +98,10 @@ def head(L, page, title, desc, extra=""):
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#120c09">
-<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="{"#f3f6f4" if page == "docs" else "#120c09"}">
+<link rel="icon" href="assets/icon.png" type="image/png" sizes="180x180">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="assets/icon.png">
 <link rel="preload" href="assets/fonts/anuphan-{"thai" if th else "latin"}.woff2" as="font" type="font/woff2" crossorigin>
 {extra}<link rel="stylesheet" href="assets/site.css">
 <script>document.documentElement.classList.add("js")</script>
