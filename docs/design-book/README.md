@@ -18,7 +18,7 @@
 ## Screens, and what a visitor can do there
 
 1. **The walk** (8 pictures, wide and tall): scroll, tap the button, or use the arrow keys. A small plan shows where you stand. The view follows the pointer a little; the water takes rings from your hand, the hot air stirs.
-2. **What your hands meet**: handle, boards, floor, towel. Looking only.
+2. **What your hands meet**: handle, boards, floor, towel. Point or press, and the picture comes closer at that place.
 3. **The stones**: tap a stone or the button; steam rises where the water fell and you hear it.
 4. **The plan**: tap a room; its picture and its measures open. Drawn from v1.0.
 5. **Stand in it**: set your height, choose the upper bench; two people, drawn as outlines at true scale, stand and sit, with the air above the head in centimetres.

@@ -3,6 +3,16 @@
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)]
   const T = JSON.parse($("#words").textContent), th = document.documentElement.lang === "th"
 
+  // ---- what your hands meet: the picture comes closer where you point or press
+  $$(".touch .im").forEach((im) => {
+    const near = (e) => {
+      const r = im.getBoundingClientRect(); im.classList.add("near")
+      im.style.setProperty("--x", `${((e.clientX - r.left) / r.width * 100).toFixed(1)}%`); im.style.setProperty("--y", `${((e.clientY - r.top) / r.height * 100).toFixed(1)}%`)
+    }
+    for (const n of ["pointermove", "pointerdown"]) im.addEventListener(n, near, { passive: true })
+    for (const n of ["pointerleave", "pointercancel"]) im.addEventListener(n, () => im.classList.toggle("near", false))
+  })
+
   // ---- pour water
   const stones = $(".stones"), pour = $(".pour"), told = $(".stones p")
   let off = 0, sound

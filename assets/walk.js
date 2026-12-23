@@ -8,7 +8,7 @@
   const facade = stage.querySelector(".facade"), veil = stage.querySelector(".veil.heat"), cut = stage.querySelector(".veil.cut")
   const head = stage.querySelector(".head"), mini = stage.querySelector(".mini"), me = mini.querySelector(".me"), temp = stage.querySelector(".gauge output")
   const next = stage.querySelector(".next"), plan = stage.querySelector(".to-plan")
-  const calm = matchMedia("(prefers-reduced-motion: reduce)"), inner = stage.querySelector(".inner"), blend = stage.querySelector(".blend"), clean = blend.nextElementSibling
+  const calm = matchMedia("(prefers-reduced-motion: reduce)"), inner = stage.querySelector(".inner")
   const world = document.createElement("div"), glow = stage.querySelector(".glow"); world.className = "world" // holds all pictures, so that one blur can cover a turn
   stage.prepend(world); world.append(...scenes, facade, ...stage.querySelectorAll(".leafcam"))
   stage.append(...says) // above the shade, which lies over all pictures
@@ -92,7 +92,7 @@
       seg = track.find((s) => y <= s.to) || track[track.length - 1]; u = clamp((y - seg.from) / (seg.to - seg.from)); i = seg.i
     }
     scenes.forEach((s) => { s.style.transform = "" }); world.style.filter = ""
-    facade.style.visibility = inner.style.visibility = blend.style.visibility = "hidden"; clean.style.opacity = 1; hideLeaves()
+    facade.style.visibility = inner.style.visibility = "hidden"; hideLeaves()
     let t, near, talk = -1, a = i, b = i, q = 0
     const k = calm.matches || !["hold", "turn"].includes(seg.kind) ? -1 : ways[i] === "turn" ? i : ways[i - 1] === "turn" ? i - 1 : -1
     if (k >= 0) { // the turn starts half way through its stretch and then runs by itself
@@ -115,15 +115,14 @@
       t = mix(temps[a], temps[b], q); near = q < 0.5 ? a : b
     }
     if (seg.kind === "dolly") { // from the pool, through the window, to door one
-      const from = box(g.pool), to = box(one[name]), pane = box(g.pane), K = to.h / from.h, F = 1.25 * Math.max(W / pane.w, H / pane.h), v = soft(u)
+      const from = box(g.pool), to = box(one[name]), pane = box(g.pane), K = to.h / from.h, F = 1.25 * Math.max(W / pane.w, H / pane.h), v = soft(Math.min(1, u / 0.92))
       const p = 1 / (1 - v * (1 - 1 / K)), m = (p - 1) / (K - 1), cx = mix(from.x, to.x, m), cy = mix(from.y, to.y, m)
-      show([0, 1], { 1: soft(part(u, 0.5, 0.74)) })
-      inner.style.visibility = "visible"; blend.style.visibility = "inherit"; clean.style.opacity = soft(part(u, 0.76, 0.9))
+      show([0, 1], { 1: soft(part(u, 0.84, 0.89)) }); inner.style.visibility = "visible" // one picture all the way; the change comes when both show the same view
       put(clips[0], 0, 0, 1); put(clips[1], 0, 0, 1)
       about(cams[0], from.x, from.y, cx, cy, p)
-      const end = soft(part(u, 0.72, 0.92)); about(cams[1], to.x, to.y, mix(cx, to.x, end), mix(cy, to.y, end), mix(p / K, 1, end))
+      about(cams[1], to.x, to.y, cx, cy, p / K)
       const f = 1 / (1 - v * (1 - 1 / F)), n = (f - 1) / (F - 1)
-      facade.style.visibility = "visible"; facade.style.opacity = 1 - part(u, 0.86, 0.96)
+      facade.style.visibility = "visible"; facade.style.opacity = 1 - part(u, 0.86, 0.92)
       about(facade, pane.x, pane.y, mix(pane.x, W / 2, n), mix(pane.y, H / 2, n), f)
       t = 26; near = u < 0.5 ? 0 : 1; talk = u < 0.05 ? 0 : -1; b = 1; q = soft(u)
     }

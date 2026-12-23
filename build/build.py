@@ -75,8 +75,7 @@ def home(L):
     for n, s in enumerate(SCENES):
         tag = "h1" if n == 0 else "h2"
         over = f'<div class="inner" aria-hidden="true">{pic("inner", "")}</div>' if n == 0 else ""
-        under = f'<div class="blend" aria-hidden="true">{pic(s["pic"], "")}</div>' if n == 1 else ""
-        out.append(f'<article class="scene" data-scene="{s["id"]}"><div class="clip"><div class="cam">{under}{pic(s["pic"], s["alt"][i], eager=n == 0)}{over}</div></div>'
+        out.append(f'<article class="scene" data-scene="{s["id"]}"><div class="clip"><div class="cam">{pic(s["pic"], s["alt"][i], eager=n == 0)}{over}</div></div>'
                    f'<div class="say" data-next="{e(s["next"][i])}"><{tag}>{e(s["title"][i])}</{tag}><p>{e(s["text"][i])}</p></div></article>')
         if n == 0:
             out.append(f'<div class="facade" aria-hidden="true">{pic("facade", "")}</div>')
