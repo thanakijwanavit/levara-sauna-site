@@ -14,10 +14,15 @@ SITE = "https://levara-sauna.tenxor.sh"
 FORWARD = '<script>if (location.hostname.endsWith("github.io")) location.replace("https://levara-sauna.tenxor.sh" + (location.pathname.replace(/^\\/levara-sauna-site(?=\\/|$)/, "") || "/") + location.search + location.hash)</script>'
 
 
+UNITS = r"°C|kW|W/m²K|kN/m²|mm|cm|m[²³]?|sqm|kg|KB|MB|metres|minutes|degrees|people|weeks|มม\.|ซม\.|ตร\.ม\.|ลบ\.ม\.|ม\.|เมตร|นาที|องศา|กิโลวัตต์|คน|ปี|บาน|แผ่น|ชั้น|ตัวเลือก|อย่าง|สัปดาห์|บาท"
+
+
 def nb(s):
     """A number stays on one line with its unit and with the other end of its range."""
     s = re.sub(r"(\d) (to|by|×|ถึง) (?=\d)", "\\1\u00a0\\2\u00a0", s)
-    return re.sub(r"(\d) (?=(?:°C|kW|mm|cm|m|metres|minutes|degrees|people|มม\.|ซม\.|ม\.|เมตร|นาที|องศา|กิโลวัตต์|คน)(?![A-Za-z]))", "\\1\u00a0", s)
+    s = re.sub(r"× (?=[LWH]? ?\d)", "×\u00a0", s)
+    s = re.sub(r"(?<![\d.,])(\d{1,3}(?:\.\d+)?|R)([-–])(?=\d{1,3}(?:\.\d+)?(?![\d,]))", "\\1\\2\u2060", s)
+    return re.sub(rf"(\d) (?=(?:{UNITS})(?![A-Za-z]))", "\\1\u00a0", s)
 
 
 def e(s):
@@ -146,26 +151,44 @@ def home(L):
     return re.sub(r"assets/img/[\w-]+\.webp", dated, "\n".join(out))
 
 
-# loan words no Thai dictionary in a browser knows; "|" marks where it would cut them at the end of a line
-LOAN = {w.replace("|", ""): w.replace("|", "\u2060") for w in "ซาว|น่า ฮิ|โน|กิ เล|วา|รา เซ|รา|มิก ไอ|โซ|เมตริก เรน|เด|อร์ อลู|มิ|เนียม วา|เปอร์|บาร์|เรียร์ เรด|ซี|ดาร์ แอ|ส|เพน ส|ปรูซ เท|อร์|โม|วูด ส|เตน|เลส เทม|เปอร์ ซิ|ลิ|โคน ลา|มิ|เนต ส|ตัด".split()}
-LOAN["หาสระ"] = "หา\u200bส\u2060ระ"
+# Thai is written without spaces, so a browser looks words up to end a line; "|" marks where it cuts one of these in the middle.
+# LOAN: words it does not know at all, a line may end before and after them. OWN: words it takes for two.
+LOAN = "ซาว|น่า ฮิ|โน|กิ เล|วา|รา เซ|รา|มิก ไอ|โซ|เมตริก เรน|เด|อร์ อลู|มิ|เนียม วา|เปอร์|บาร์|เรียร์ เรด|ซี|ดาร์ แอ|ส|เพน ส|ปรูซ เท|อร์|โม|วูด ส|เตน|เลส เทม|เปอร์ ซิ|ลิ|โคน ลา|มิ|เนต ส|ตัด ไมโคร|ซีเมนต์ ไฟเบอร์|ซีเมนต์"
+OWN = """กิโล|วัตต์ ที่|นั่ง ม้า|นั่ง เสื้อ|คลุม ตั้ง|เป้า ลด|ระดับ ข้อ|กำหนด ทาง|เลือก ตัว|เลือก สั่ง|ทำ ที่|สอง ที่|สาม นำ|เข้า ทาง|เข้า ภาษา|ไทย ภาษา|อังกฤษ
+ระบาย|น้ำ งบ|ประมาณ เขต|ร้อน ห้อง|ร้อน อบ|ร้อน ไฟ|ฟ้า ครบ|วงจร ใย|แก้ว เพิ่ม|เติม เปรียบ|เทียบ ตก|แต่ง แม่|เหล็ก กัน|ไอ ด้าน|ใน ด้าน|นอก ด้าน|บน ด้าน|ล่าง ด้าน|หลัง
+เสริม|แรง สาม|เฟส แบบ|ร่าง แบบ|ศึกษา อย่าง|น้อย ต่อ|จ๊อย ริม|สระ ขอบ|สระ น้ำพุ|ร้อน|วิทยา ร้าน|ค้า ดูด|อากาศ พื้น|เดิน
+สถาน|ที่ ขอ|แขวน ฉบับ|เต็ม ขัด|ด้าน เพียง|พอ สี|บรอนซ์ กุญแจ|ล็อก ผล|ต่าง ไม้|โครง ไม้|แปรรูป ไม้|ระแนง ไม้|เบิร์ช เดิน|ชม"""
+WHOLE = {w.replace("|", ""): (w.replace("|", "\u2060"), w in LOAN.split()) for w in (LOAN + " " + OWN).split()}
+WHOLE |= {"หาสระ": ("หา\u200bส\u2060ระ", False), "ข้อกำหนดการออกแบบ": ("ข้อ\u2060กำหนด\u200bการ\u2060ออกแบบ", False)}
+WORDS = re.compile("|".join(sorted(WHOLE, key=len, reverse=True)))
 
 
-def whole(page):
-    """Keep loan words on one line in the Thai text; a line may end before and after them."""
+def whole(text):
+    """Thai words stay on one line: the words above, what follows not, -ness and -er (ไม่ ความ ผู้), what stands before this and that (นี้ นั้น)."""
     def one(m):
-        t, a, b, thai = m.string, m.start(), m.end(), lambda c: "\u0e00" <= c <= "\u0e7f"
-        return ("\u200b" if a and thai(t[a - 1]) else "") + LOAN[m[0]] + ("\u200b" if b < len(t) and thai(t[b]) else "")
+        t, a, b, (word, loan), thai = m.string, m.start(), m.end(), WHOLE[m[0]], lambda c: "\u0e00" <= c <= "\u0e7f"
+        return ("\u200b" if loan and a and thai(t[a - 1]) else "") + word + ("\u200b" if loan and b < len(t) and thai(t[b]) else "")
+    text = WORDS.sub(one, text).replace(" ๆ", "\u00a0ๆ")
+    text = re.sub("((?<!หรือ)ไม่|(?<!ตี)(?<!ข้อ)ความ|ผู้)(?=[ก-ฮเ-ไ])", "\\1\u2060", text)
+    return re.sub("(?<=[\u0e00-\u0e7f])\u200b?(?=นี้|นั้น)", "\u2060", text)
+
+
+def texts(page, *changes):
+    """Change the text between the tags of the body and nothing else."""
+    def one(m):
+        s = m[0]
+        for change in changes:
+            s = change(s)
+        return s
     head, body = page.split("<body", 1)
-    words = re.compile("|".join(sorted(LOAN, key=len, reverse=True)))
-    return head + "<body" + re.sub(r">[^<]+<", lambda m: words.sub(one, m[0]), body)
+    return head + "<body" + re.sub(r">[^<]+<", one, body)
 
 
 if __name__ == "__main__":
-    (ROOT / "index.html").write_text(home("en")); (ROOT / "index-th.html").write_text(whole(home("th")))
+    (ROOT / "index.html").write_text(texts(home("en"), nb)); (ROOT / "index-th.html").write_text(texts(home("th"), nb, whole))
     try:
         from library import page
-        (ROOT / "docs.html").write_text(page("en", head)); (ROOT / "docs-th.html").write_text(whole(page("th", head)))
+        (ROOT / "docs.html").write_text(texts(page("en", head), nb)); (ROOT / "docs-th.html").write_text(texts(page("th", head), nb, whole))
     except ModuleNotFoundError as err:
         print("library not written:", err)
     if len(sys.argv) > 1:
