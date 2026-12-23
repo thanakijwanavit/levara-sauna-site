@@ -2,7 +2,7 @@
 
 Read `README.md` first (what the suite is, the two versions, how to build), then `docs/design-book/README.md`.
 
-- **Never edit `index.html`, `index-th.html`, `docs.html` or `docs-th.html` by hand.** They are written by `python3 -B build/build.py`. No packages, no bundler; Python 3 alone.
+- **Never edit `index.html`, `index-th.html`, `docs.html` or `docs-th.html` by hand.** They are written by `python3 -B build/build.py`. No packages, no bundler; Python 3 and cwebp.
 - **Truth**: the front page shows design v1.0 (2.95 x 4.62 x 3.50 m). Every number in `build/words.py` and `build/drawings.py` comes from `pool-view-dual-sauna-suite-design-specs.md` or `specifications/`. Do not mix in numbers of the v4 study (5.70 x 4.00 m). What the documents leave open is said to be open.
 - **Both languages always**: a new sentence is a pair (English, Thai) in `build/words.py` or `build/library.py`. A changed schedule or calculation needs its Thai text in `build/thai.py`; the build stops with "no Thai for" when one is missing.
 - **Type and colour** are variables at the top of `assets/site.css`. One family, Anuphan, hosted in `assets/fonts/` with its licence. Nothing is loaded from another server.

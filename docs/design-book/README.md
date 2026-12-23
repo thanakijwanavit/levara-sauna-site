@@ -12,7 +12,7 @@
 | Colour | morning grey-green `#e4e9e7`, paper `#f3f6f4`, ink `#14201f`, deep pool `#17363c`, pool `#2f6f7a`, hinoki `#d9b382`, ember `#e2502a` (focus and route only), night `#120c09` |
 | Heat | 26° `#c4dcdd`, 55° `#ecc88f`, 85° `#ea8f4b`: the same three colours in the plan, the evening bar and the figure |
 | Pictures | photographic, eye height 1.55 m, one lens, blue hour outside and warm light inside. One scale model, so doors, benches and stones stay where the plan has them. No people |
-| Slow line | until a picture has come, a soft stamp of it stands in its place (`tone` in `build/build.py`, 90 to 400 bytes each). Never a white or empty box. The pictures of the walk load in its order (`bring` in `assets/walk.js`): the first one alone, then two rooms at a time. The walk has its full height in `site.css`, so the pictures far below wait |
+| Slow line | until a picture has come, a soft stamp of it stands in its place (`tone` in `build/build.py`, 90 to 400 bytes each). Never a white or empty box, and never the text of a missing picture over the site name (screen readers still read it). The pictures of the walk load in its order (`bring` in `assets/walk.js`): the first one alone, then two rooms at a time. The walk has its full height in `site.css`, so the pictures far below wait |
 | Turned phone | the visitor stays at the same step of the walk, or at the same line below it (`place` in `assets/walk.js`) |
 | Small windows | 320 and 360 px wide: name, links and button stay on one line, in Thai too. A small phone on its side: no plan, a smaller figure, the title beside it |
 | Quick hands | a second tap right after the last turn does nothing. Page keys and the finger always stop a running step |
