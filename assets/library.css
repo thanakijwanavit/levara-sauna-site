@@ -53,7 +53,7 @@ summary em{white-space:nowrap;font-style:normal;color:var(--muted);font-size:1re
 .doc h4{font-size:1.15rem}.doc h5{font-size:1.0625rem}
 .doc p,.doc ul{max-width:68ch;margin:10px 0;overflow-wrap:break-word}
 .doc ul{padding-left:1.15em}.doc li{margin:5px 0}.doc .sub{margin-left:1.2em}
-.doc strong{font-weight:600}
+.doc strong{font-weight:600}.doc .fill{display:inline-block;width:8em;margin-right:1em;border-bottom:1px solid}
 .pdf{max-width:900px}
 .orig{max-width:900px;border-top:1px solid var(--line)}
 .orig p{color:var(--muted);max-width:60ch}

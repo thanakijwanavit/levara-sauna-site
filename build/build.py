@@ -151,7 +151,7 @@ def home(L):
 <div class="view" aria-live="polite"><div class="shot">{shots}</div>{facts}</div></section>''')
 
     out.append(f'''<section class="stand"><div class="top"><h2>{t("stand")}</h2>
-<div class="ctl"><label for="height"><span>{t("height")}</span><output id="height-out" for="height">170 cm</output></label><input type="range" id="height" min="120" max="205" value="170">
+<div class="ctl"><label for="height"><span>{t("height")}</span><output id="height-out" for="height">170 {W["cm"][i]}</output></label><input type="range" id="height" min="120" max="205" value="170">
 <label class="check"><input type="checkbox" id="upper"><span>{t("upper")}</span></label></div>
 <div class="reads"><p><b id="r-air"></b>{t("r-air")}</p><p><b id="r-door"></b>{t("r-door")}</p></div></div>
 <div class="scroll">{section_svg(L)}</div><p class="note">{t("stand-note")}</p></section>''')

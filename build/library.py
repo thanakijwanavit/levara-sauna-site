@@ -78,9 +78,10 @@ def dims(f):
         i += 2 + struct.unpack(">H", b[i + 2:i + 4])[0]
 
 
-def render(f, L):
+def render(f, L, P):
     def tr(s):
-        if L == "en" or plain(s) or IDS.fullmatch(s): return inline(s)
+        if L == "en": return inline(s)
+        if plain(s) or IDS.fullmatch(s): return inline(s.replace("sqm", "ตร.ม.").replace("pax", "คน"))
         if s not in TH: raise SystemExit(f"no Thai for: {s!r} in {f}")
         return inline(TH[s])
     out, bl = [], blocks((ROOT / f).read_text())
@@ -92,7 +93,7 @@ def render(f, L):
         elif b[0] == "list": out.append("<ul>" + "".join(f'<li{" class=sub" if d else ""}>{tr(re.sub(r"^\[[ xX]\] ", "", t))}</li>' for d, t, _ in b[1]) + "</ul>")
         elif b[0] == "table":
             h, *rows = b[1]
-            out.append(table([tr(c) for c in h], [[tr(c) for c in r] for r in rows], L))
+            out.append(table([tr(c) for c in h], [[tr(c) for c in r] for r in rows], P))
     return "\n".join(out)
 
 
@@ -118,7 +119,7 @@ def page(L, head, editor):
     if i: docs = ["specifications/sauna-materials-spec-th-v2.md"] + docs
     det = []
     for f in docs:
-        body = render(f, "en" if f.endswith("-th-v2.md") else L)
+        body = render(f, "en" if f.endswith("-th-v2.md") else L, L)
         det.append(f'<details id="{re.sub("[^a-z0-9]+", "-", re.sub("-th(-v[0-9])?$", "", pathlib.Path(f).stem.lower()))}"><summary><span>{e(NAMES[f][i])}</span><em>{t("v4") if f in V4 else t("v1")}</em></summary><div class="doc">{body}<p><a href="{f}">{t("get")}</a> ({size(f)})</p></div></details>')
     o.append(f'<section id="docs" class="docs"><div class="side"><h2>{t("docs")}</h2><p class="hint">{t("docs-p")}</p></div><div>{"".join(det)}</div></section>')
     row = lambda f, name: [f'<a href="{f}">{e(name)}</a>', size(f)]
