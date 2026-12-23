@@ -53,7 +53,8 @@ button,input{font:inherit;color:inherit}
 .js .clip{overflow:hidden}
 .js .cam img,.js .facade img,.js .leaf img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;max-width:none}
 .js .facade{display:block;position:absolute;inset:0;transform-origin:0 0;will-change:transform;visibility:hidden;z-index:12}
-.js .inner{display:block;position:absolute;inset:0;visibility:hidden}
+.js .inner{display:block;position:absolute;inset:0;visibility:hidden;background:#18100b}
+.js .inner img{inset:auto}
 .js .leafcam{display:block;visibility:hidden;pointer-events:none}
 .js .leaf{position:absolute;overflow:hidden;will-change:transform;backface-visibility:visible}
 .js .leaf img{inset:auto}

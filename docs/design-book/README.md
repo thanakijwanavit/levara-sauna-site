@@ -29,6 +29,7 @@ On a phone: own tall pictures, figure and plan at the top, words and button at t
 
 ## Motion
 
+- **The way in** is one picture from the pool to the first door: the window frame passes, the wall behind it stays sharp, and the light changes as the eye gets used to it.
 - **A door** opens outward, as the documents ask for safety. The leaf shows only inside its frame, so nothing hangs over the wall.
 - **A turn** is one pan of 700 ms from wall to wall. The two pictures are two sides of one room and meet in a corner. It blurs sideways, never fades, and cannot stop half way.
 - **Words** wait until the picture stands, then come in 220 ms.

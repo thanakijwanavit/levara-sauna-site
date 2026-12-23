@@ -24,6 +24,11 @@ def pic(name, alt, sizes="100vw", eager=False, cls="", tall=True):
             f'sizes="{sizes}" width="1672" height="941" alt="{e(alt)}" {load}></picture>')
 
 
+# The wall behind the window, sharp enough to walk up to. walk.js puts it where it hangs in the pool picture.
+NEAR = ('<picture><source media="(max-aspect-ratio: 86/100)" type="image/webp" srcset="assets/img/near-tall-1200.webp 1200w, assets/img/near-tall-2000.webp 2000w" sizes="330vw" width="2000" height="1589">'
+        '<img src="assets/img/near-wide-2200.webp" srcset="assets/img/near-wide-1300.webp 1300w, assets/img/near-wide-2200.webp 2200w" sizes="110vw" width="2200" height="1822" alt="" loading="lazy" decoding="async"></picture>')
+
+
 def one(name, alt, small, big, w, h, sizes, cls=""):
     c = f' class="{cls}"' if cls else ""
     return f'<img{c} src="assets/img/{name}-{big}.webp" srcset="assets/img/{name}-{small}.webp {small}w, assets/img/{name}-{big}.webp {big}w" sizes="{sizes}" width="{w}" height="{h}" alt="{e(alt)}" loading="lazy" decoding="async">'
@@ -74,7 +79,7 @@ def home(L):
     out.append(f'<div class="head"><a class="mark" href="#top" aria-label="{t("mark")}">{t("mark")}</a><nav aria-label="{t("nav")}"><a href="{docs}">{t("library")}</a><a href="{"index-th.html" if L == "en" else "index.html"}" lang="{"th" if L == "en" else "en"}" hreflang="{"th" if L == "en" else "en"}">{"ไทย" if L == "en" else "English"}</a></nav></div>')
     for n, s in enumerate(SCENES):
         tag = "h1" if n == 0 else "h2"
-        over = f'<div class="inner" aria-hidden="true">{pic("inner", "")}</div>' if n == 0 else ""
+        over = f'<div class="inner" aria-hidden="true">{NEAR}</div>' if n == 0 else ""
         out.append(f'<article class="scene" data-scene="{s["id"]}"><div class="clip"><div class="cam">{pic(s["pic"], s["alt"][i], eager=n == 0)}{over}</div></div>'
                    f'<div class="say" data-next="{e(s["next"][i])}"><{tag}>{e(s["title"][i])}</{tag}><p>{e(s["text"][i])}</p></div></article>')
         if n == 0:
