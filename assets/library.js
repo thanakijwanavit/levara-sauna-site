@@ -34,6 +34,7 @@
     if (m) { e.preventDefault(); x += m[0]; y += m[1]; hold() } else if (e.key === "+" || e.key === "=") zoom(1.4); else if (e.key === "-") zoom(1 / 1.4); else if (e.key === "0") fit()
   })
   addEventListener("resize", () => { if (box.open) fit() })
+  for (const n of ["pointerdown", "keydown"]) addEventListener(n, () => document.documentElement.classList.toggle("by-hand", n === "pointerdown"), true)
   const asked = () => { const d = document.getElementById(location.hash.slice(1))?.closest("details"); if (d) d.open = true } // a link to one document opens it
   addEventListener("hashchange", asked); asked()
 })()

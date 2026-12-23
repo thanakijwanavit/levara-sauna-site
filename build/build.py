@@ -22,6 +22,7 @@ def nb(s):
     s = re.sub(r"(\d) (to|by|×|ถึง) (?=\d)", "\\1\u00a0\\2\u00a0", s)
     s = re.sub(r"(×|over) (?=[LWH]? ?\d)", "\\1\u00a0", s)
     s = re.sub(r"(?<![\d.,])(\d{1,3}(?:\.\d+)?|R)([-–])(?=\d{1,3}(?:\.\d+)?(?![\d,]))", "\\1\\2\u2060", s)
+    s = re.sub(r"(?<=\w) (\d)(?=<?$)", "\u00a0\\1", s)  # "Bathroom 1"
     return re.sub(rf"(\d) (?=(?:{UNITS})(?![A-Za-z]))", "\\1\u00a0", s)
 
 
@@ -101,10 +102,12 @@ def head(L, page, title, desc, extra=""):
 <link rel="preload" href="assets/fonts/anuphan-{"thai" if th else "latin"}.woff2" as="font" type="font/woff2" crossorigin>
 {extra}<link rel="stylesheet" href="assets/site.css">
 <script>document.documentElement.classList.add("js")</script>
-{old}<script defer src="assets/appearance/config.js"></script>
-<script defer src="assets/appearance/launcher.js"></script>
-</head>
+{old}</head>
 '''
+
+
+# Last of all scripts, so that the walk does not wait for it.
+EDITOR = '<script defer src="assets/appearance/config.js"></script>\n<script defer src="assets/appearance/launcher.js"></script>'
 
 
 def home(L):
@@ -118,13 +121,13 @@ def home(L):
     out.append(f'<div class="head"><a class="mark" href="#top" aria-label="{t("mark")}">{t("mark")}</a><nav aria-label="{t("nav")}"><a href="{docs}">{t("library")}</a><a href="{"index-th.html" if L == "en" else "index.html"}" lang="{"th" if L == "en" else "en"}" hreflang="{"th" if L == "en" else "en"}">{"ไทย" if L == "en" else "English"}</a></nav></div>')
     for n, s in enumerate(SCENES):
         tag = "h1" if n == 0 else "h2"
-        over = f'<div class="inner" aria-hidden="true">{NEAR}</div>' if n == 0 else ""
-        out.append(f'<article class="scene" data-scene="{s["id"]}"><div class="clip"><div class="cam">{pic(s["pic"], s["alt"][i], eager=n == 0)}{over}</div></div>'
+        over = f'<div class="inner later" aria-hidden="true">{NEAR}</div>' if n == 0 else ""
+        out.append(f'<article class="scene{" later" if n else ""}" data-scene="{s["id"]}"><div class="clip"><div class="cam">{pic(s["pic"], s["alt"][i], eager=n == 0)}{over}</div></div>'
                    f'<div class="say" data-scene="{s["id"]}" data-next="{e(s["next"][i])}"><{tag}>{e(s["title"][i])}</{tag}><p>{e(s["text"][i])}</p></div></article>')
         if n == 0:
-            out.append(f'<div class="facade" aria-hidden="true">{pic("facade", "")}</div>')
+            out.append(f'<div class="facade later" aria-hidden="true">{pic("facade", "")}</div>')
         if n in (1, 3, 5):
-            out.append(f'<div class="leafcam" data-i="{n}" aria-hidden="true"><div class="leaf">{pic(s["pic"], "")}</div></div>')
+            out.append(f'<div class="leafcam later" data-i="{n}" aria-hidden="true"><div class="leaf">{pic(s["pic"], "")}</div></div>')
     out.append(f'<div class="veil heat"></div><div class="glow"></div><div class="scrim"></div>'
                f'<div class="gauge"><output aria-live="off" aria-label="{t("temp")}">26°</output>{mini_svg("mini", True)}</div>'
                f'<div class="next-row"><button type="button" class="btn wood next">{e(SCENES[0]["next"][i])}</button><a class="quiet to-plan" href="#plan" hidden>{t("toplan")}</a></div><div class="veil cut"></div>')
@@ -165,7 +168,7 @@ def home(L):
 <p class="small">{t("true")}</p><p class="small">{t("basis")}</p></footer>''')
     words = {k: nb(W[k][i]) for k in ("dry", "steam", "again", "cm", "min", "duck", "ends", "play", "stop")}
     words["steps"] = [{k: nb(s[k][i]) for k in ("title", "text", "src", "first", "src1") if k in s} for s in STEPS]
-    out.append(f'<script type="application/json" id="words">{json.dumps(words, ensure_ascii=False).replace("</", "<\\/")}</script>\n<script defer src="assets/walk.js"></script>\n<script defer src="assets/people.js"></script>\n<script defer src="assets/suite.js"></script>\n<script defer src="assets/air.js"></script>\n</body>\n</html>\n')
+    out.append(f'<script type="application/json" id="words">{json.dumps(words, ensure_ascii=False).replace("</", "<\\/")}</script>\n<script defer src="assets/walk.js"></script>\n<script defer src="assets/people.js"></script>\n<script defer src="assets/suite.js"></script>\n<script defer src="assets/air.js"></script>\n{EDITOR}\n</body>\n</html>\n')
     page = re.sub(r'(<source[^>]*? srcset="(assets/img/[\w-]+\.webp)[^>]*>)?(<img[^>]*? src="(assets/img/[\w-]+\.webp)")', toned, "\n".join(out))
     return re.sub(r"assets/img/[\w-]+\.webp", dated, page)
 
@@ -176,20 +179,21 @@ LOAN = "ซาว|น่า ฮิ|โน|กิ เล|วา|รา เซ|ร
 OWN = """กิโล|วัตต์ ที่|นั่ง ม้า|นั่ง เสื้อ|คลุม ตั้ง|เป้า ลด|ระดับ ข้อ|กำหนด ทาง|เลือก ตัว|เลือก สั่ง|ทำ ที่|สอง ที่|สาม นำ|เข้า ทาง|เข้า ภาษา|ไทย ภาษา|อังกฤษ
 ระบาย|น้ำ งบ|ประมาณ เขต|ร้อน ห้อง|ร้อน อบ|ร้อน ไฟ|ฟ้า ครบ|วงจร ใย|แก้ว เพิ่ม|เติม เปรียบ|เทียบ ตก|แต่ง แม่|เหล็ก กัน|ไอ ด้าน|ใน ด้าน|นอก ด้าน|บน ด้าน|ล่าง ด้าน|หลัง
 เสริม|แรง สาม|เฟส แบบ|ร่าง แบบ|ศึกษา อย่าง|น้อย ต่อ|จ๊อย ริม|สระ ขอบ|สระ น้ำพุ|ร้อน|วิทยา ร้าน|ค้า ดูด|อากาศ พื้น|เดิน
-สถาน|ที่ ขอ|แขวน ฉบับ|เต็ม ขัด|ด้าน เพียง|พอ สี|บรอนซ์ กุญแจ|ล็อก ผล|ต่าง ไม้|โครง ไม้|แปรรูป ไม้|ระแนง ไม้|เบิร์ช เดิน|ชม ราง|ระบาย|น้ำ ชั้น|บน รุ่น|ที่|สอง รุ่น|แรก รุ่น|หลัง"""
+สถาน|ที่ ขอ|แขวน ฉบับ|เต็ม ขัด|ด้าน เพียง|พอ สี|บรอนซ์ กุญแจ|ล็อก ผล|ต่าง ไม้|โครง ไม้|แปรรูป ไม้|ระแนง ไม้|เบิร์ช เดิน|ชม ราง|ระบาย|น้ำ ชั้น|บน รุ่น|ที่|สอง รุ่น|แรก รุ่น|หลัง
+เป้า|หมาย ข้าง|หลัง แผ่น|ละ ต่าง|หาก อีก|รอบ ดี|ขึ้น รูป|แบบ ไม้|พื้น ยก|ออก|ได้ ยก|ออก ปรับ|ได้ ช่อง|เปิด หน้า|กว้าง ทั่ว|ประเทศ แทบ|ไม่มี ยา|ประจำ"""
 WHOLE = {w.replace("|", ""): (w.replace("|", "\u2060"), w in LOAN.split()) for w in (LOAN + " " + OWN).split()}
 WHOLE |= {"หาสระ": ("หา\u200bส\u2060ระ", False), "ข้อกำหนดการออกแบบ": ("ข้อ\u2060กำหนด\u200bการ\u2060ออกแบบ", False)}
 WORDS = re.compile("|".join(sorted(WHOLE, key=len, reverse=True)))
 
 
 def whole(text):
-    """Thai words stay on one line: the words above, what follows not, -ness and -er (ไม่ ความ ผู้), what stands before this and that (นี้ นั้น)."""
+    """Thai words stay on one line: the words above, what follows not, -ness and -er (ไม่ ความ ผู้), what stands before this, that and other (นี้ นั้น อื่น)."""
     def one(m):
         t, a, b, (word, loan), thai = m.string, m.start(), m.end(), WHOLE[m[0]], lambda c: "\u0e00" <= c <= "\u0e7f"
         return ("\u200b" if loan and a and thai(t[a - 1]) else "") + word + ("\u200b" if loan and b < len(t) and thai(t[b]) else "")
     text = WORDS.sub(one, text).replace(" ๆ", "\u00a0ๆ")
     text = re.sub("((?<!หรือ)ไม่|(?<!ตี)(?<!ข้อ)ความ|ผู้)(?=[ก-ฮเ-ไ])", "\\1\u2060", text)
-    return re.sub("(?<=[\u0e00-\u0e7f])\u200b?(?=นี้|นั้น)", "\u2060", text)
+    return re.sub("(?<=[\u0e00-\u0e7f])\u200b?(?=นี้|นั้น|อื่น)", "\u2060", text)
 
 
 def texts(page, *changes):
@@ -207,7 +211,7 @@ if __name__ == "__main__":
     (ROOT / "index.html").write_text(texts(home("en"), nb)); (ROOT / "index-th.html").write_text(texts(home("th"), nb, whole))
     try:
         from library import page
-        (ROOT / "docs.html").write_text(texts(page("en", head), nb)); (ROOT / "docs-th.html").write_text(texts(page("th", head), nb, whole))
+        (ROOT / "docs.html").write_text(texts(page("en", head, EDITOR), nb)); (ROOT / "docs-th.html").write_text(texts(page("th", head, EDITOR), nb, whole))
     except ModuleNotFoundError as err:
         print("library not written:", err)
     if len(sys.argv) > 1:

@@ -102,7 +102,7 @@ def table(head, rows, L, cls=""):
     return f'<div class="wide {cls}" role="region" tabindex="0" aria-label="{W["scroll"][L == "th"]}"><table><thead><tr>{"".join(f"<th scope=col>{c}</th>" for c in head)}</tr></thead><tbody>{body}</tbody></table></div>'
 
 
-def page(L, head):
+def page(L, head, editor):
     i = int(L == "th"); t = lambda k: e(W[k][i]); home = "index-th.html" if i else "index.html"; other = "docs.html" if i else "docs-th.html"
     extra = '<link rel="stylesheet" href="assets/library.css">\n'
     o = [head(L, "docs", W["title"][i], W["desc"][i]).replace("</head>", extra + "</head>")]
@@ -119,7 +119,7 @@ def page(L, head):
     det = []
     for f in docs:
         body = render(f, "en" if f.endswith("-th-v2.md") else L)
-        det.append(f'<details id="{re.sub("[^a-z0-9]+", "-", pathlib.Path(f).stem.lower())}"><summary><span>{e(NAMES[f][i])}</span><em>{t("v4") if f in V4 else t("v1")}</em></summary><div class="doc">{body}<p><a href="{f}">{t("get")}</a> ({size(f)})</p></div></details>')
+        det.append(f'<details id="{re.sub("[^a-z0-9]+", "-", re.sub("-th(-v[0-9])?$", "", pathlib.Path(f).stem.lower()))}"><summary><span>{e(NAMES[f][i])}</span><em>{t("v4") if f in V4 else t("v1")}</em></summary><div class="doc">{body}<p><a href="{f}">{t("get")}</a> ({size(f)})</p></div></details>')
     o.append(f'<section id="docs" class="docs"><div class="side"><h2>{t("docs")}</h2><p class="hint">{t("docs-p")}</p></div><div>{"".join(det)}</div></section>')
     row = lambda f, name: [f'<a href="{f}">{e(name)}</a>', size(f)]
     o.append(f'<section id="files" class="files"><h2>{t("files")}</h2>{table([t("file"), t("size")], [row(f, n[i]) for f, n in PDF], L, "pdf")}')
@@ -127,5 +127,5 @@ def page(L, head):
     o.append(f'<details class="orig"><summary><span>{t("orig")}</span></summary><p>{t("orig-p")}</p>{table([t("file"), t("size")], [row(f, f"{n}, {f.rsplit(chr(46), 1)[1].upper()}") for f, n in rest], L)}</details>')
     o.append(f'<h2 class="next-h">{t("shops")}</h2>{table([t("shop"), t("sells")], [[f"<a href={chr(34)}{u}{chr(34)}>{n}</a>", e((en, th)[i])] for n, u, en, th in SHOPS], L)}<p class="hint end">{t("true")}</p></section>\n</main>')
     o.append(f'''<dialog class="viewer" aria-label="{t("viewer")}"><div class="v-bar"><strong></strong><span><button type="button" data-do="out" aria-label="{t("out")}">−</button><button type="button" data-do="in" aria-label="{t("in")}">+</button><button type="button" data-do="fit">{t("fit")}</button><a target="_blank" rel="noopener">{t("open")}</a><button type="button" data-do="close">{t("close")}</button></span></div><div class="v-pane" tabindex="0"><img alt=""></div></dialog>
-<script defer src="assets/library.js"></script>\n</body>\n</html>\n''')
+<script defer src="assets/library.js"></script>\n{editor}\n</body>\n</html>\n''')
     return "\n".join(o)

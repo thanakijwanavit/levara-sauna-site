@@ -21,6 +21,12 @@
   const one = { wide: [42.11, 13.71, 57.89, 96.19], tall: [32.31, 19.47, 67.69, 88.86] }
   const leafs = { 1: { hinge: 0, turn: -104 }, 3: { hinge: 1, turn: 104 }, 5: { hinge: 0, turn: 76 } }
 
+  // Pictures come in the order of the walk, so on a slow line the first one has the line to itself. What the visitor reaches sooner comes at once.
+  const parts = scenes.map((s, i) => i ? [s, ...stage.querySelectorAll(`.leafcam[data-i="${i}"]`)] : [cams[0].firstElementChild]); parts[1].unshift(facade, inner)
+  const load = (i) => parts[i].forEach((e) => e.classList.remove("later")), there = (img) => img.complete && img.naturalWidth > 0
+  const come = (i) => Promise.all(parts[i].flatMap((e) => [...e.querySelectorAll("img")]).filter((m) => !m.complete).map((m) => new Promise((done) => { m.addEventListener("load", done); m.addEventListener("error", done) })))
+  const bring = async () => { for (const i of parts.keys()) { load(i); await Promise.race([come(i), new Promise((done) => setTimeout(done, 4000))]); paint(true) } }
+
   // hold = standing still, then the way on to the next picture
   const temps = [26, 26, 55, 60, 90, 90, 26, 26]
   const ways = ["dolly", "door", "turn", "door", "turn", "door", "turn"]
@@ -73,6 +79,7 @@
   }
 
   function show(on, op = {}) {
+    on.forEach(load)
     scenes.forEach((s, i) => { const v = on.includes(i); s.style.visibility = v ? "visible" : "hidden"; s.style.zIndex = i + 1; s.style.opacity = v ? (op[i] ?? 1) : 0 })
   }
   // Two pictures as two walls of one room that meet in a corner. The eye stands still and turns by angle a; z keeps the corner as tall as the screen.
@@ -81,7 +88,7 @@
   const say = (i) => says.forEach((el, k) => el.classList.toggle("on", k === i)) // -1: nobody speaks while the picture moves
   const hideLeaves = () => Object.values(leaves).forEach((l) => { l.holder.style.visibility = "hidden" })
 
-  let last = -1, now = 0, label = -1
+  let last = -1, now = 0, label = -1, since = 0
   const pan = { k: -1, p: 0, at: 0 }, melt = { p: 0, at: 0 } // the turn beside the visitor and the change of pictures on the way in: how far, and the time of the last frame
   const run = (it, goal, ms) => { // the scroll only starts it, then it runs by itself: nobody can stop half way
     if (it.p !== goal) {
@@ -124,7 +131,8 @@
     if (seg.kind === "dolly") { // from the pool, through the window, to door one
       const from = box(g.pool), to = box(one[name]), pane = box(g.pane), K = to.h / from.h, F = 1.25 * Math.max(W / pane.w, H / pane.h), v = soft(Math.min(1, u / 0.92))
       const p = 1 / (1 - v * (1 - 1 / K)), m = (p - 1) / (K - 1), cx = mix(from.x, to.x, m), cy = mix(from.y, to.y, m)
-      show([0, 1], { 1: soft(run(melt, +(u >= 0.865), 180)) }); inner.style.visibility = "visible" // the change comes when both show the same view: the wall in the light of the passage is that picture
+      show([0, 1], { 1: soft(run(melt, +(u >= 0.865 && there(cams[1].querySelector("img"))), 180)) }) // the change comes when both show the same view: the wall in the light of the passage is that picture
+      inner.style.visibility = there(lights[0]) ? "visible" : "hidden" // until the sharp wall has come, the wall in the pool picture stays
       lights[1].style.opacity = soft(part(u, 0.4, 0.82)) // the eye gets used to the light inside
       put(clips[0], 0, 0, 1); put(clips[1], 0, 0, 1)
       about(cams[0], from.x, from.y, cx, cy, p)
@@ -163,7 +171,7 @@
     say(talk)
     now = near
     if (near !== label) {
-      label = near
+      label = near; since = performance.now()
       next.textContent = says[near].dataset.next
       plan.hidden = near !== scenes.length - 1
     }
@@ -189,8 +197,10 @@
     }
     ride = requestAnimationFrame(step)
   }
-  const target = (d) => { let i = now; if (ride) i = clamp(i + 0, 0, 7); return clamp(i + d, 0, scenes.length - 1) }
-  function again() { // back to the first door without running through every room in reverse
+  const target = (d) => clamp(now + d, 0, scenes.length - 1)
+  function again() { // back to the first door without running through every room in reverse; a second quick tap was meant for the turn before
+    if (performance.now() - since < 900) return
+    since = performance.now()
     if (calm.matches) { glide(1); return }
     cut.style.opacity = 1
     setTimeout(() => { scrollTo(0, walk.offsetTop + rest(1) * H); setTimeout(() => { cut.style.opacity = 0 }, 60) }, 300)
@@ -198,9 +208,10 @@
   next.addEventListener("click", () => { now === scenes.length - 1 ? again() : glide(target(1)) })
   for (const e of ["wheel", "touchstart", "pointerdown"]) addEventListener(e, (ev) => { if (!ev.target.closest?.(".next")) stop() }, { passive: true })
   addEventListener("keydown", (e) => {
+    if (/^(Page|Home|End|Arrow(Up|Down)| )/.test(e.key) && !e.target.closest("button")) stop() // these keys scroll by themselves
     const r = walk.getBoundingClientRect()
     if (r.bottom < innerHeight * 0.9 || r.top > innerHeight * 0.1 || e.altKey || e.metaKey || e.ctrlKey || e.target.closest("input,select,textarea,[role=dialog]")) return
-    if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); const d = e.key === "ArrowRight" ? 1 : -1; if (d > 0 && now === scenes.length - 1) again(); else glide(target(d)) }
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); const d = e.key === "ArrowRight" ? 1 : -1; if (d < 0 || now < scenes.length - 1) glide(target(d)); else if (!e.repeat) again() }
   })
   // the whole view follows the pointer a little, as a head does; the depth of each room follows in air.js
   const look = { x: 0, y: 0, tx: 0, ty: 0, on: 0 }
@@ -232,5 +243,5 @@
   addEventListener("resize", () => { if (root.clientWidth !== wide0 || stage.clientHeight !== H) { wide0 = root.clientWidth; measure(); back(); requestAnimationFrame(back) } }) // again, when the sections below have their new height
   calm.addEventListener("change", measure)
   document.fonts?.ready.then(() => paint(true)); addEventListener("air", () => paint(true))
-  measure()
+  measure(); bring()
 })()

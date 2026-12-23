@@ -72,6 +72,7 @@ summary em{white-space:nowrap;font-style:normal;color:var(--muted);font-size:1re
 .v-pane{overflow:hidden;position:relative;cursor:grab;touch-action:none}
 .v-pane:active{cursor:grabbing}
 .v-pane:focus-visible{outline-offset:-4px} /* the whole ring stays inside the sheet */
+.by-hand :focus-visible{outline:none} /* Safari rings what a script gives the focus, after a tap too */
 .v-pane img{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;background:#fff;user-select:none;-webkit-user-drag:none}
 @media (max-width:760px){
   .lead{grid-template-columns:minmax(0,1fr);padding-top:36px}
