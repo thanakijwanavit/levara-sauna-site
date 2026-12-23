@@ -22,7 +22,7 @@
   let off = 0, sound
   function hiss() { // filtered noise, only after a tap
     try {
-      sound ||= new (window.AudioContext || window.webkitAudioContext)()
+      sound ||= new (window.AudioContext || window.webkitAudioContext)(); sound.resume() // an iPhone holds the sound after a look at another app
       const n = sound.sampleRate * 3.4, buf = sound.createBuffer(1, n, sound.sampleRate), d = buf.getChannelData(0)
       for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (0.55 + 0.45 * Math.random())
       const src = sound.createBufferSource(), band = sound.createBiquadFilter(), vol = sound.createGain(), t = sound.currentTime
