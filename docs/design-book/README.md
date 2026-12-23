@@ -15,6 +15,8 @@
 | Shape | square corners, no cards, no icons, no shadows. Full-bleed pictures beside quiet flat colour |
 | Edges | one margin, `--gap`: headings, the plan, the section and the loose pictures start or end on it. Full pictures touch the edge of the screen. Nothing stops in between |
 | Words | short and plain. The number first, then what it means for the body |
+| Line ends | no line ends inside a Thai word or between a number and its unit. `build/build.py` keeps the rule and the words (`nb`, `LOAN`, `OWN`); a new text may need a new word there |
+| Contrast | text on a picture is measured against the worst twentieth of what lies under it (dark edges count, text shadows do not): 4.5, large text 3 |
 
 ## Screens, and what a visitor can do there
 

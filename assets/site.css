@@ -58,7 +58,9 @@ button,input{font:inherit;color:inherit}
 .js .leafcam{display:block;visibility:hidden;pointer-events:none}
 .js .leaf{position:absolute;overflow:hidden;will-change:transform;backface-visibility:visible}
 .js .leaf img{inset:auto}
-.js .scrim{display:block;position:absolute;inset:0;z-index:20;pointer-events:none;background:linear-gradient(180deg,rgba(10,10,10,.55) 0,rgba(10,10,10,0) 16%),radial-gradient(78% 92% at 0 100%,rgba(13,9,6,.94) 0,rgba(13,9,6,.8) 34%,rgba(13,9,6,.36) 66%,rgba(13,9,6,0) 100%),radial-gradient(62% 62% at 100% 100%,rgba(13,9,6,.86) 0,rgba(13,9,6,.55) 45%,rgba(13,9,6,0) 100%)}
+.js .scrim{display:block;position:absolute;inset:0;z-index:20;pointer-events:none;background:linear-gradient(180deg,rgba(10,10,10,.55) 0,rgba(10,10,10,0) 16%),radial-gradient(78% 92% at 0 100%,rgba(13,9,6,.94) 0,rgba(13,9,6,.8) 34%,rgba(13,9,6,.36) 66%,rgba(13,9,6,0) 100%)}
+.js .scrim::before,.js .scrim::after{content:"";position:absolute;left:38%;right:0;top:38%;height:124%;will-change:transform;transform:translate3d(0,calc(var(--up,0)*(70px - 100lvh)),0);--c:13,9,6;opacity:calc(1 - var(--up,0));background:radial-gradient(100% 50% at 100% 50%,rgba(var(--c),.86) 0,rgba(var(--c),.55) 45%,rgba(var(--c),0) 100%)} /* the dark corner goes up with the figure, so 90 degrees stay readable on lit wood */
+.js .scrim::before{--c:40,15,4;opacity:calc(.74*var(--up,0))} /* and turns warm */
 .js .veil{display:block;position:absolute;inset:0;z-index:19;pointer-events:none;background:#1a0a03;opacity:0}
 .js .glow{display:block;position:absolute;inset:0;z-index:19;pointer-events:none;opacity:0}
 .js .glow::before{content:"";position:absolute;inset:0;background:radial-gradient(84% 96% at 50% 42%,rgba(226,80,30,0) 50%,rgba(226,80,30,.26) 80%,rgba(236,98,38,.6) 118%);animation:breathe 5.2s ease-in-out infinite alternate}
@@ -213,6 +215,7 @@ button.twb-launcher:hover,button.twb-launcher:focus-visible{opacity:1!important}
   .js .gauge{top:58px;bottom:auto;right:var(--gap);left:var(--gap);flex-direction:row-reverse;justify-content:space-between;align-items:flex-start}
   .gauge output{font-size:6.4rem}
   .js .mini{width:104px;margin:10px 0 0}
+  .js .scrim::before,.js .scrim::after{content:none}
   .js .scrim{background:linear-gradient(180deg,rgba(12,10,8,.74) 0,rgba(12,10,8,.5) 17%,rgba(12,10,8,0) 34%),linear-gradient(0deg,rgba(14,10,7,.92) 0,rgba(14,10,7,.72) 11%,rgba(14,10,7,0) 24%),radial-gradient(128% 50% at 0 88%,rgba(14,10,7,.92) 0,rgba(14,10,7,.78) 42%,rgba(14,10,7,.34) 74%,rgba(14,10,7,0) 100%)}
   .touch{display:block;padding:84px 0 0}
   .touch h2{padding:0 var(--gap) 34px}

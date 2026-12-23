@@ -9,7 +9,7 @@
   const head = stage.querySelector(".head"), mini = stage.querySelector(".mini"), me = mini.querySelector(".me"), gauge = stage.querySelector(".gauge"), temp = gauge.querySelector("output")
   const next = stage.querySelector(".next"), plan = stage.querySelector(".to-plan")
   const calm = matchMedia("(prefers-reduced-motion: reduce)"), inner = stage.querySelector(".inner"), lights = inner.querySelectorAll("img") // the wall as seen from the pool, and in the light of the passage
-  const world = document.createElement("div"), glow = stage.querySelector(".glow"); world.className = "world" // holds all pictures, so that one blur can cover a turn
+  const world = document.createElement("div"), glow = stage.querySelector(".glow"), scrim = stage.querySelector(".scrim"); world.className = "world" // holds all pictures, so that one blur can cover a turn
   stage.prepend(world); world.append(...scenes, facade, ...stage.querySelectorAll(".leafcam"))
   stage.append(...says) // above the shade, which lies over all pictures
 
@@ -156,8 +156,9 @@
     temp.style.color = `rgb(${mix(207, 255, heat) | 0},${mix(230, 148, heat) | 0},${mix(232, 92, heat) | 0})`
     veil.style.opacity = heat * 0.12; glow.style.opacity = part(t, 50, 90)
     stage.air?.(a, b, q, t)
-    head.style.opacity = 1 - quiet; mini.style.opacity = 1 - Math.max(quiet, rise[0] && out)
+    head.style.opacity = 1 - quiet; mini.style.opacity = 1 - Math.max(rise[0] ? part(t, 62, 72) : quiet, rise[0] && out)
     const up = soft(part(t, 62, 90)); gauge.style.transform = `translate3d(${(rise[0] * Math.max(up, out)).toFixed(1)}px,${(rise[1] * up).toFixed(1)}px,0)` // heat rises: the figure leaves the stones free
+    scrim.style.setProperty("--up", up.toFixed(3))
     head.style.pointerEvents = quiet > 0.6 ? "none" : ""
     say(talk)
     now = near
