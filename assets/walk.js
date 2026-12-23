@@ -215,9 +215,21 @@
   }, { passive: true })
   let asked = 0
   const ask = () => { if (!asked) asked = requestAnimationFrame(() => { asked = 0; paint() }) }
-  addEventListener("scroll", ask, { passive: true })
-  let wide0 = 0
-  addEventListener("resize", () => { if (innerWidth !== wide0 || stage.clientHeight !== H) { wide0 = innerWidth; measure() } })
+  // A turned phone changes every height. The visitor stays at the place they were looking at.
+  let wide0 = root.clientWidth, place = null, later = 0
+  const spot = (e) => { const r = e.getBoundingClientRect(); return { e, part: (innerHeight / 2 - r.top) / r.height } }
+  const note = () => { // in the walk: how far; below it: what stands in the middle of the screen, and in which section
+    const e = root.clientWidth === wide0 && document.elementFromPoint(wide0 / 2, innerHeight / 2), s = e && e.closest("main>*,footer")
+    if (s) place = s === walk ? -walk.getBoundingClientRect().top / H : [spot(e), spot(s)]
+  }
+  const back = () => {
+    if (place === null) return
+    let top = walk.offsetTop + place * H
+    if (place.length) { const { e, part } = place.find((p) => p.e.getClientRects().length), r = e.getBoundingClientRect(); top = scrollY + r.top + part * r.height - innerHeight / 2 }
+    scrollTo({ top, behavior: "instant" })
+  }
+  addEventListener("scroll", () => { ask(); clearTimeout(later); later = setTimeout(note, 150) }, { passive: true })
+  addEventListener("resize", () => { if (root.clientWidth !== wide0 || stage.clientHeight !== H) { wide0 = root.clientWidth; measure(); back() } })
   calm.addEventListener("change", measure)
   document.fonts?.ready.then(() => paint(true)); addEventListener("air", () => paint(true))
   measure()

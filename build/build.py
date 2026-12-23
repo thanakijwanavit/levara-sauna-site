@@ -4,7 +4,7 @@
 python3 -B build/build.py            write the pages
 python3 -B build/build.py OUT_DIR    also copy everything that is published into OUT_DIR
 """
-import hashlib, html, json, pathlib, re, shutil, sys
+import functools, hashlib, html, json, pathlib, re, shutil, subprocess, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from words import W, ROOMS, STEPS, SCENES
 from drawings import plan_svg, mini_svg, section_svg, lines_svg
@@ -34,6 +34,21 @@ def dated(m):
     f = ROOT / m[0]
     d = ROOT / "assets/depth" / re.sub(r"-\d+(?=\.webp)", "", f.name)
     return m[0] + "?v=" + hashlib.sha1(f.read_bytes() + (d.read_bytes() if d.exists() else b"")).hexdigest()[:6]
+
+
+@functools.cache
+def tone(f):
+    """The colours of a picture from top to bottom."""
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", ROOT / f, "-vf", "scale=1:5:flags=area", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
+    return "linear-gradient(" + ",".join("#" + raw[i:i + 3].hex() for i in range(0, 15, 3)) + ")"
+
+
+def toned(m):
+    """Until a picture has come, its colours stand there. Not where it lies over another picture: that one stays visible."""
+    if re.search("facade|inside|steam|pool-day|pool-night", m[4]):
+        return m[0]
+    tall = f";--tall:{tone(m[2])}" if m[2] else ""
+    return f'{m[1] or ""}{m[3]} style="--tone:{tone(m[4])}{tall}"'
 
 
 def pic(name, alt, sizes="100vw", eager=False, cls="", tall=True):
@@ -148,7 +163,8 @@ def home(L):
     words = {k: nb(W[k][i]) for k in ("dry", "steam", "again", "cm", "min", "duck", "ends", "play", "stop")}
     words["steps"] = [{k: nb(s[k][i]) for k in ("title", "text", "src", "first", "src1") if k in s} for s in STEPS]
     out.append(f'<script type="application/json" id="words">{json.dumps(words, ensure_ascii=False).replace("</", "<\\/")}</script>\n<script defer src="assets/walk.js"></script>\n<script defer src="assets/people.js"></script>\n<script defer src="assets/suite.js"></script>\n<script defer src="assets/air.js"></script>\n</body>\n</html>\n')
-    return re.sub(r"assets/img/[\w-]+\.webp", dated, "\n".join(out))
+    page = re.sub(r'(<source[^>]*? srcset="(assets/img/[\w-]+\.webp)[^>]*>)?(<img[^>]*? src="(assets/img/[\w-]+\.webp)")', toned, "\n".join(out))
+    return re.sub(r"assets/img/[\w-]+\.webp", dated, page)
 
 
 # Thai is written without spaces, so a browser looks words up to end a line; "|" marks where it cuts one of these in the middle.
