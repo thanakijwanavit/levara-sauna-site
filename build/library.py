@@ -90,7 +90,9 @@ def render(f, L, P):
         if b[0] == "h": out.append(f'<h{min(5, b[1] + 2)}>{tr(b[2])}</h{min(5, b[1] + 2)}>')
         elif b[0] in ("p", "quote"): out.append(f"<p>{tr(b[1])}</p>")
         elif b[0] == "pre": out.append(f"<pre>{e(b[1])}</pre>")
-        elif b[0] == "list": out.append("<ul>" + "".join(f'<li{" class=sub" if d else ""}>{tr(re.sub(r"^\[[ xX]\] ", "", t))}</li>' for d, t, _ in b[1]) + "</ul>")
+        elif b[0] == "list":
+            kind = "ol" if b[1][0][2] else "ul"  # wall layers and test steps keep their numbers
+            out.append(f"<{kind}>" + "".join(f'<li{" class=sub" if d else ""}>{tr(re.sub(r"^\[[ xX]\] ", "", t))}</li>' for d, t, _ in b[1]) + f"</{kind}>")
         elif b[0] == "table":
             h, *rows = b[1]
             out.append(table([tr(c) for c in h], [[tr(c) for c in r] for r in rows], P))
