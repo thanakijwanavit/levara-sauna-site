@@ -4,7 +4,7 @@
 python3 -B build/build.py            write the pages
 python3 -B build/build.py OUT_DIR    also copy everything that is published into OUT_DIR
 """
-import functools, hashlib, html, json, pathlib, re, shutil, subprocess, sys
+import base64, functools, hashlib, html, json, pathlib, re, shutil, subprocess, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from words import W, ROOMS, STEPS, SCENES
 from drawings import plan_svg, mini_svg, section_svg, lines_svg
@@ -39,13 +39,14 @@ def dated(m):
 
 @functools.cache
 def tone(f):
-    """The colours of a picture from top to bottom."""
-    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", ROOT / f, "-vf", "scale=1:5:flags=area", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
-    return "linear-gradient(" + ",".join("#" + raw[i:i + 3].hex() for i in range(0, 15, 3)) + ")"
+    """A stamp of 90 to 400 bytes: enlarged by the browser it is a soft view of the same picture. The first screen gets a finer one."""
+    width = (16 if "-tall-" in f else 24) * (1.5 if "/pool-" in f else 1)
+    raw = subprocess.run(["cwebp", "-quiet", "-q", "50", "-m", "6", "-resize", str(int(width)), "0", ROOT / f, "-o", "-"], capture_output=True, check=True).stdout
+    return f"url(data:image/webp;base64,{base64.b64encode(raw).decode()})"
 
 
 def toned(m):
-    """Until a picture has come, its colours stand there. Not where it lies over another picture: that one stays visible."""
+    """Until a picture has come, its stamp stands there. Not where it lies over another picture: that one stays visible."""
     if re.search("facade|inside|steam|pool-day|pool-night", m[4]):
         return m[0]
     tall = f";--tall:{tone(m[2])}" if m[2] else ""
@@ -180,7 +181,7 @@ OWN = """กิโล|วัตต์ ที่|นั่ง ม้า|นั่
 ระบาย|น้ำ งบ|ประมาณ เขต|ร้อน ห้อง|ร้อน อบ|ร้อน ไฟ|ฟ้า ครบ|วงจร ใย|แก้ว เพิ่ม|เติม เปรียบ|เทียบ ตก|แต่ง แม่|เหล็ก กัน|ไอ ด้าน|ใน ด้าน|นอก ด้าน|บน ด้าน|ล่าง ด้าน|หลัง
 เสริม|แรง สาม|เฟส แบบ|ร่าง แบบ|ศึกษา อย่าง|น้อย ต่อ|จ๊อย ริม|สระ ขอบ|สระ น้ำพุ|ร้อน|วิทยา ร้าน|ค้า ดูด|อากาศ พื้น|เดิน
 สถาน|ที่ ขอ|แขวน ฉบับ|เต็ม ขัด|ด้าน เพียง|พอ สี|บรอนซ์ กุญแจ|ล็อก ผล|ต่าง ไม้|โครง ไม้|แปรรูป ไม้|ระแนง ไม้|เบิร์ช เดิน|ชม ราง|ระบาย|น้ำ ชั้น|บน รุ่น|ที่|สอง รุ่น|แรก รุ่น|หลัง
-เป้า|หมาย ข้าง|หลัง แผ่น|ละ ต่าง|หาก อีก|รอบ ดี|ขึ้น รูป|แบบ ไม้|พื้น ยก|ออก|ได้ ยก|ออก ปรับ|ได้ ช่อง|เปิด หน้า|กว้าง ทั่ว|ประเทศ แทบ|ไม่มี ยา|ประจำ"""
+เป้า|หมาย ข้าง|หลัง แผ่น|ละ ต่าง|หาก อีก|รอบ ดี|ขึ้น รูป|แบบ ไม้|พื้น ยก|ออก|ได้ ยก|ออก ปรับ|ได้ ช่อง|เปิด หน้า|กว้าง ทั่ว|ประเทศ แทบ|ไม่มี ยา|ประจำ อยู่|ที่"""
 WHOLE = {w.replace("|", ""): (w.replace("|", "\u2060"), w in LOAN.split()) for w in (LOAN + " " + OWN).split()}
 WHOLE |= {"หาสระ": ("หา\u200bส\u2060ระ", False), "ข้อกำหนดการออกแบบ": ("ข้อ\u2060กำหนด\u200bการ\u2060ออกแบบ", False)}
 WORDS = re.compile("|".join(sorted(WHOLE, key=len, reverse=True)))

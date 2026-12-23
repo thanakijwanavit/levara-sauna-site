@@ -96,9 +96,10 @@
     strip.forEach((b, i) => { b.style.setProperty("--m", mins[i]); b.classList.toggle("on", i === sel) })
     if (innerWidth > 760) { // names stand above their blocks and make room for each other; a thin line joins the two
       const W = bar.clientWidth, all = mins.reduce((a, b) => a + b, 0), wide = bars.map((b) => b.offsetWidth + 18); let sum = 0
-      const x = mins.map((m) => { const v = sum / all * W; sum += m; return v }), X = [...x]
+      const x = mins.map((m) => { const v = Math.round(sum / all * W); sum += m; return v }), X = [...x]
       for (let i = 1; i < 5; i++) X[i] = Math.max(X[i], X[i - 1] + wide[i - 1])
       X[4] = Math.min(X[4], W - wide[4] + 18); for (let i = 3; i >= 0; i--) X[i] = Math.min(X[i], X[i + 1] - wide[i])
+      X.forEach((v, i) => { if (Math.abs(v - x[i]) < 4) X[i] = x[i] }) // a line stands straight or clearly leans
       bars.forEach((b, i) => { b.style.setProperty("--x", `${X[i].toFixed(1)}px`); ties[i].setAttribute("d", `M${X[i] + 0.5} 92V104L${x[i] + 0.5} 128V${i === sel ? 138 : 150}`) })
     }
     const s = T.steps[sel], when = times[sel] + mins[sel] / 2

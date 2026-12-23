@@ -21,11 +21,14 @@
   const one = { wide: [42.11, 13.71, 57.89, 96.19], tall: [32.31, 19.47, 67.69, 88.86] }
   const leafs = { 1: { hinge: 0, turn: -104 }, 3: { hinge: 1, turn: 104 }, 5: { hinge: 0, turn: 76 } }
 
-  // Pictures come in the order of the walk, so on a slow line the first one has the line to itself. What the visitor reaches sooner comes at once.
+  // Pictures come in the order of the walk: the first one has a slow line to itself, then two rooms are under way at a time, so the line never rests. What the visitor reaches sooner comes at once.
   const parts = scenes.map((s, i) => i ? [s, ...stage.querySelectorAll(`.leafcam[data-i="${i}"]`)] : [cams[0].firstElementChild]); parts[1].unshift(facade, inner)
   const load = (i) => parts[i].forEach((e) => e.classList.remove("later")), there = (img) => img.complete && img.naturalWidth > 0
   const come = (i) => Promise.all(parts[i].flatMap((e) => [...e.querySelectorAll("img")]).filter((m) => !m.complete).map((m) => new Promise((done) => { m.addEventListener("load", done); m.addEventListener("error", done) })))
-  const bring = async () => { for (const i of parts.keys()) { load(i); await Promise.race([come(i), new Promise((done) => setTimeout(done, 4000))]); paint(true) } }
+  const bring = async () => {
+    let before
+    for (const i of parts.keys()) { load(i); const here = Promise.race([come(i), new Promise((done) => setTimeout(done, 4000))]).then(() => paint(true)); await (before || here); before = here }
+  }
 
   // hold = standing still, then the way on to the next picture
   const temps = [26, 26, 55, 60, 90, 90, 26, 26]
