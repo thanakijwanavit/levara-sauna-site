@@ -74,6 +74,9 @@ def head(L, page, title, desc, extra=""):
     th = L == "th"
     here = {"index": "" if not th else "index-th.html", "docs": "docs-th.html" if th else "docs.html"}[page]
     other = {"index": ("", "index-th.html"), "docs": ("docs.html", "docs-th.html")}[page]
+    lib = "docs-th.html" if th else "docs.html" # links to the sections of the page that stood here until 23 Dec 2026
+    old = "" if page == "docs" else f'''<script>{{ const to = {{ rooms: "#plan", specs: "{lib}#core", materials: "{lib}#sauna-materials-spec", "steam-room": "{lib}#files" }}[location.hash.slice(1)]; if (to) location.replace(to) }}</script>
+'''
     return f'''<!DOCTYPE html>
 <html lang="{L}">
 <head>
@@ -98,7 +101,7 @@ def head(L, page, title, desc, extra=""):
 <link rel="preload" href="assets/fonts/anuphan-{"thai" if th else "latin"}.woff2" as="font" type="font/woff2" crossorigin>
 {extra}<link rel="stylesheet" href="assets/site.css">
 <script>document.documentElement.classList.add("js")</script>
-<script defer src="assets/appearance/config.js"></script>
+{old}<script defer src="assets/appearance/config.js"></script>
 <script defer src="assets/appearance/launcher.js"></script>
 </head>
 '''

@@ -18,7 +18,7 @@ Three doors, three temperatures. The visitor walks from the pool window through 
 
 ## Change a page
 
-The four pages are generated. Edit `build/`, then run:
+The four pages are generated. The build needs Python 3 and ffmpeg (it reads the colours of each picture). Edit `build/`, then run:
 
 ```bash
 python3 -B build/build.py            # writes index.html, index-th.html, docs.html, docs-th.html

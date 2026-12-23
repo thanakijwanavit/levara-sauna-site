@@ -229,7 +229,7 @@
     scrollTo({ top, behavior: "instant" })
   }
   addEventListener("scroll", () => { ask(); clearTimeout(later); later = setTimeout(note, 150) }, { passive: true })
-  addEventListener("resize", () => { if (root.clientWidth !== wide0 || stage.clientHeight !== H) { wide0 = root.clientWidth; measure(); back() } })
+  addEventListener("resize", () => { if (root.clientWidth !== wide0 || stage.clientHeight !== H) { wide0 = root.clientWidth; measure(); back(); requestAnimationFrame(back) } }) // again, when the sections below have their new height
   calm.addEventListener("change", measure)
   document.fonts?.ready.then(() => paint(true)); addEventListener("air", () => paint(true))
   measure()
