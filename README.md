@@ -32,6 +32,8 @@ python3 -B ~/ai/scripts/demo-site/demo_site.py update levara-sauna OUT_DIR    # 
 | `build/drawings.py` | plan and section as SVG, drawn from the numbers of v1.0 |
 | `build/library.py`, `build/markdown.py`, `build/thai.py` | the document page: Markdown files become tables; Thai text of schedules and calculations |
 | `assets/walk.js`, `assets/suite.js`, `assets/library.js` | the walk; plan, section and evening planner; drawing viewer |
+| `assets/air.js` | hot air from 60 °C on, steam and pool water, drawn over the finished pictures with WebGL. Without WebGL, or with reduced motion, the plain pictures stay |
+| `assets/people.js` | outlines of a standing and a seated person, traced once; `suite.js` scales them to the visitor's height |
 | `assets/img/` | pictures as WebP, a wide and a tall version of each |
 | `docs/design-book/` | what the design is for and how it looks |
 

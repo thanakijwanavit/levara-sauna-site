@@ -9,6 +9,8 @@
   const head = stage.querySelector(".head"), mini = stage.querySelector(".mini"), me = mini.querySelector(".me"), temp = stage.querySelector(".gauge output")
   const next = stage.querySelector(".next"), plan = stage.querySelector(".to-plan")
   const calm = matchMedia("(prefers-reduced-motion: reduce)"), inner = stage.querySelector(".inner"), blend = stage.querySelector(".blend"), clean = blend.nextElementSibling
+  const world = document.createElement("div"), glow = stage.querySelector(".glow"); world.className = "world" // holds all pictures, so that one blur can cover a turn
+  stage.prepend(world); world.append(...scenes, facade, ...stage.querySelectorAll(".leafcam"))
   stage.append(...says) // above the shade, which lies over all pictures
 
   // Door glass in percent of the picture: left, top, right, bottom. Pane: the window pane in front of door one.
@@ -22,11 +24,11 @@
   // hold = standing still, then the way on to the next picture
   const temps = [26, 26, 55, 60, 90, 90, 26, 26]
   const ways = ["dolly", "door", "turn", "door", "turn", "door", "turn"]
-  const LEN = { dolly: 1.7, door: 1.55, turn: 0.9 }, HOLD = 0.42
+  const LEN = { dolly: 1.7, door: 1.5, turn: 0.4 }, HOLD = 0.6, PACE = { dolly: 2500, door: 1900 }, TURN = 700 // screens to scroll; milliseconds after a tap; a turn always takes 700 ms
   const track = []
   let total = 0
   scenes.forEach((_, i) => {
-    track.push({ kind: "hold", i, from: total, to: total += HOLD })
+    track.push({ kind: "hold", i, from: total, to: total += i ? HOLD : 0.06 })
     if (ways[i]) track.push({ kind: ways[i], i, from: total, to: total += LEN[ways[i]] })
   })
   // Where the visitor stands (metres along the suite, metres from the pool wall) and looks (degrees).
@@ -36,7 +38,13 @@
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
   const part = (v, a, b) => clamp((v - a) / (b - a))
   const soft = (t) => t * t * (3 - 2 * t)
+  const rush = (t) => t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2
   let W = 1, H = 1, g = wide, name = "wide", leaves = {}
+
+  // blur in the direction of the turn only, in eight steps
+  const defs = document.createElement("div"); defs.style.cssText = "position:absolute;width:0;height:0;overflow:hidden"
+  world.before(defs)
+  const smear = () => { defs.innerHTML = `<svg>${[1, 2, 3, 4, 5, 6, 7, 8].map((k) => `<filter id="pan${k}" x="-0.06" y="0" width="1.12" height="1" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="${(k * W / 620 + k * 0.35).toFixed(1)} 0"/></filter>`).join("")}</svg>` }
 
   function box(rect) { // percent of a picture that covers the stage -> pixels on the stage
     const w = Math.max(W, H * g.ratio), h = w / g.ratio, x = (W - w) / 2, y = (H - h) / 2
@@ -55,20 +63,24 @@
       Object.assign(leaf.style, { left: b.l + "px", top: b.t + "px", width: b.w + "px", height: b.h + "px", transformOrigin: leafs[i].hinge ? "100% 50%" : "0 50%" })
       const img = leaf.querySelector("img")
       Object.assign(img.style, { left: -b.l + "px", top: -b.t + "px", width: W + "px", height: H + "px" })
+      holder.style.clipPath = `inset(${b.t}px ${W - b.l - b.w}px ${H - b.t - b.h}px ${b.l}px)` // the leaf shows only inside its frame
       holder.style.perspective = 3.25 * b.w + "px"; holder.style.perspectiveOrigin = `${W / 2}px ${H * 0.52}px` // the eye is 2.6 m away from a door of 0.8 m
       leaves[i] = { holder, leaf, b }
     }
-    paint(true)
+    smear(); paint(true)
   }
 
   function show(on, op = {}) {
     scenes.forEach((s, i) => { const v = on.includes(i); s.style.visibility = v ? "visible" : "hidden"; s.style.zIndex = i + 1; s.style.opacity = v ? (op[i] ?? 1) : 0 })
   }
+  // Two pictures as two walls of one room that meet in a corner. The eye stands still and turns by angle a; z keeps the corner as tall as the screen.
+  const swing = (el, a, z, d) => { el.style.transform = `scale(${z.toFixed(4)}) perspective(${d.toFixed(1)}px) translateZ(${d.toFixed(1)}px) rotateY(${a.toFixed(4)}rad) translateZ(${(-d).toFixed(1)}px) scale(1.003)` }
   const still = (i, s = 1) => { put(clips[i], 0, 0, 1); about(cams[i], W / 2, H / 2, W / 2, H / 2, s) }
-  const say = (i, o) => says.forEach((el, k) => { const v = k === i ? o : 0; el.style.opacity = v; el.style.visibility = v > 0.01 ? "visible" : "hidden"; el.style.transform = `translate3d(0,${(1 - v) * 14}px,0)` })
+  const say = (i) => says.forEach((el, k) => el.classList.toggle("on", k === i)) // -1: nobody speaks while the picture moves
   const hideLeaves = () => Object.values(leaves).forEach((l) => { l.holder.style.visibility = "hidden" })
 
   let last = -1, now = 0, label = -1
+  const pan = { k: -1, p: 0, at: 0 } // the turn beside the visitor, how far it is, and the time of its last frame
   function paint(force) {
     const y = clamp(-walk.getBoundingClientRect().top / innerHeight, 0, calm.matches ? 99 : total)
     if (!force && y === last) return
@@ -79,65 +91,74 @@
     } else {
       seg = track.find((s) => y <= s.to) || track[track.length - 1]; u = clamp((y - seg.from) / (seg.to - seg.from)); i = seg.i
     }
+    scenes.forEach((s) => { s.style.transform = "" }); world.style.filter = ""
     facade.style.visibility = inner.style.visibility = blend.style.visibility = "hidden"; clean.style.opacity = 1; hideLeaves()
-    let t = temps[i], near = i, o = 1
+    let t, near, talk = -1, a = i, b = i, q = 0
+    const k = calm.matches || !["hold", "turn"].includes(seg.kind) ? -1 : ways[i] === "turn" ? i : ways[i - 1] === "turn" ? i - 1 : -1
+    if (k >= 0) { // the turn starts half way through its stretch and then runs by itself
+      const goal = seg.kind === "turn" ? +(u >= 0.5) : i - k, time = performance.now()
+      if (k !== pan.k) { pan.k = k; pan.p = goal; pan.at = 0 }
+      if (pan.p !== goal) {
+        const step = (time - (pan.at || time - 16)) / TURN
+        pan.p = goal ? Math.min(1, pan.p + step) : Math.max(0, pan.p - step); pan.at = pan.p === goal ? 0 : time
+        requestAnimationFrame(() => paint(true))
+      }
+      i = a = b = k + (pan.p === 1); if (pan.p > 0 && pan.p < 1) { i = a = k; b = k + 1; q = rush(pan.p) }
+    } else pan.k = -1
 
-    if (seg.kind === "hold") {
-      show([i]); still(i, 1)
-      if (leaves[i]) { leaves[i].holder.style.visibility = "hidden" }
+    if (b === a && (k >= 0 || seg.kind === "hold")) { show([i]); still(i); t = temps[i]; near = talk = i }
+    if (b > a) { // the head turns right: the old wall leaves to the left, the new one follows it round the corner
+      const d = W * (name === "tall" ? 1.15 : 0.86), A = 2 * Math.atan(W / 2 / d), turned = q * A, z = Math.cos(A / 2 - turned) / Math.cos(A / 2)
+      show([a, b]); still(a); still(b)
+      swing(scenes[a], turned, z, d); swing(scenes[b], turned - A, z, d)
+      const f = Math.round(8 * Math.sin(Math.PI * pan.p) ** 1.5); if (f) world.style.filter = `url(#pan${f})`
+      t = mix(temps[a], temps[b], q); near = q < 0.5 ? a : b
     }
     if (seg.kind === "dolly") { // from the pool, through the window, to door one
       const from = box(g.pool), to = box(one[name]), pane = box(g.pane), K = to.h / from.h, F = 1.25 * Math.max(W / pane.w, H / pane.h), v = soft(u)
       const p = 1 / (1 - v * (1 - 1 / K)), m = (p - 1) / (K - 1), cx = mix(from.x, to.x, m), cy = mix(from.y, to.y, m)
       show([0, 1], { 1: soft(part(u, 0.5, 0.74)) })
-      inner.style.visibility = "visible"; blend.style.visibility = "inherit"; clean.style.opacity = soft(part(u, 0.84, 1))
+      inner.style.visibility = "visible"; blend.style.visibility = "inherit"; clean.style.opacity = soft(part(u, 0.76, 0.9))
       put(clips[0], 0, 0, 1); put(clips[1], 0, 0, 1)
       about(cams[0], from.x, from.y, cx, cy, p)
-      about(cams[1], to.x, to.y, cx, cy, p / K)
+      const end = soft(part(u, 0.72, 0.92)); about(cams[1], to.x, to.y, mix(cx, to.x, end), mix(cy, to.y, end), mix(p / K, 1, end))
       const f = 1 / (1 - v * (1 - 1 / F)), n = (f - 1) / (F - 1)
-      facade.style.visibility = "visible"; facade.style.opacity = 1 - part(u, 0.93, 1)
+      facade.style.visibility = "visible"; facade.style.opacity = 1 - part(u, 0.86, 0.96)
       about(facade, pane.x, pane.y, mix(pane.x, W / 2, n), mix(pane.y, H / 2, n), f)
-      t = 26; near = u < 0.5 ? 0 : 1; o = u < 0.5 ? 1 - part(u, 0.02, 0.2) : part(u, 0.84, 0.98)
+      t = 26; near = u < 0.5 ? 0 : 1; talk = u < 0.05 ? 0 : -1; b = 1; q = soft(u)
     }
     if (seg.kind === "door") { // the leaf swings, then the door frame passes on both sides
-      const { b, leaf, holder } = leaves[i], open = soft(part(u, 0, 0.42)), v = soft(part(u, 0.16, 1))
-      const S = 1.1 * Math.max(W / b.w, H / b.h), s = 1 / (1 - v * (1 - 1 / S)), m = (s - 1) / (S - 1)
-      const cx = mix(b.x, W / 2, m), cy = mix(b.y, H / 2, m)
+      const { b: o, leaf, holder } = leaves[i], open = soft(part(u, 0, 0.42)), v = soft(part(u, 0.16, 1))
+      const S = 1.1 * Math.max(W / o.w, H / o.h), s = 1 / (1 - v * (1 - 1 / S)), m = (s - 1) / (S - 1)
+      const cx = mix(o.x, W / 2, m), cy = mix(o.y, H / 2, m)
       show([i, i + 1]); put(clips[i], 0, 0, 1)
-      about(cams[i], b.x, b.y, cx, cy, s); about(holder, b.x, b.y, cx, cy, s)
-      const w = b.w * s, h = b.h * s, l = cx - w / 2, tp = cy - h / 2
+      about(cams[i], o.x, o.y, cx, cy, s); about(holder, o.x, o.y, cx, cy, s)
+      const w = o.w * s, h = o.h * s, l = cx - w / 2, tp = cy - h / 2
       put(clips[i + 1], l, tp, w / W, h / H)
       const k = mix(1.1, 1, soft(part(u, 0.1, 1)))
       put(cams[i + 1], (W / 2 * (1 - k) - l) * W / w, (H / 2 * (1 - k) - tp) * H / h, k * W / w, k * H / h)
       holder.style.visibility = u > 0.001 && u < 0.8 ? "visible" : "hidden"; holder.style.zIndex = i + 2
       leaf.style.transform = `rotateY(${(leafs[i].turn * open).toFixed(2)}deg)`
       leaf.style.opacity = mix(1, 0.5, open) * (1 - part(u, 0.6, 0.8))
-      t = mix(temps[i], temps[i + 1], soft(part(u, 0.18, 0.92))); near = u < 0.5 ? i : i + 1; o = u < 0.5 ? 1 - part(u, 0.02, 0.2) : part(u, 0.84, 0.98)
-    }
-    if (seg.kind === "turn") { // a quarter turn to the right
-      const v = soft(u), a = mix(1, 1.34, v), c = mix(1.34, 1, v)
-      show([i, i + 1], { [i + 1]: soft(part(u, 0.44, 0.56)) })
-      put(clips[i], 0, 0, 1); put(clips[i + 1], 0, 0, 1)
-      about(cams[i], W / 2, H / 2, W / 2 - W * (a - 1) / 2, H / 2, a)
-      about(cams[i + 1], W / 2, H / 2, W / 2 + W * (c - 1) / 2, H / 2, c)
-      t = mix(temps[i], temps[i + 1], v); near = u < 0.5 ? i : i + 1; o = u < 0.5 ? 1 - part(u, 0.02, 0.26) : part(u, 0.74, 0.98)
+      t = mix(temps[i], temps[i + 1], soft(part(u, 0.18, 0.92))); near = u < 0.5 ? i : i + 1; talk = u < 0.04 ? i : -1; b = i + 1; q = soft(u)
     }
 
     // the page follows the heat: the figure climbs, everything else steps back
     const heat = clamp((t - 26) / 64), quiet = part(t, 66, 86)
     temp.textContent = Math.round(t) + "°"
     temp.style.color = `rgb(${mix(207, 255, heat) | 0},${mix(230, 148, heat) | 0},${mix(232, 92, heat) | 0})`
-    veil.style.opacity = heat * 0.12
+    veil.style.opacity = heat * 0.12; glow.style.opacity = part(t, 50, 90)
+    stage.air?.(a, b, q, t)
     head.style.opacity = mini.style.opacity = 1 - quiet
     head.style.pointerEvents = quiet > 0.6 ? "none" : ""
-    say(near, o)
+    say(talk)
     now = near
     if (near !== label) {
       label = near
       next.textContent = says[near].dataset.next
       plan.hidden = near !== scenes.length - 1
     }
-    const A = spots[i], B = seg.kind === "hold" ? A : spots[i + 1], q = seg.kind === "hold" ? 0 : soft(u)
+    const A = spots[a], B = spots[b]
     me.setAttribute("transform", `translate(${mix(A[0], B[0], q) * 100} ${(2.95 - mix(A[1], B[1], q)) * 100}) rotate(${mix(A[2], B[2], q)})`)
   }
 
@@ -145,12 +166,18 @@
   const rest = (i) => calm.matches ? i * 0.6 : (track.find((s) => s.kind === "hold" && s.i === i).from + (i ? HOLD / 2 : 0))
   let ride = 0
   const stop = () => { cancelAnimationFrame(ride); ride = 0 }
-  function glide(i) {
-    const top = walk.offsetTop + rest(i) * innerHeight
-    if (calm.matches) { scrollTo(0, top); return }
+  function glide(i) { // starts with the first moving frame, so the picture answers at once
+    const home = () => scrollTo(0, walk.offsetTop + rest(i) * innerHeight)
+    if (calm.matches) { home(); return }
     stop()
-    const from = scrollY, far = Math.abs(top - from) / innerHeight, ms = clamp(far * 1350, 700, 3000), t0 = performance.now()
-    const step = (t) => { const v = clamp((t - t0) / ms), e = v < 0.5 ? 2 * v * v : 1 - (-2 * v + 2) ** 2 / 2; scrollTo(0, mix(from, top, e)); ride = v < 1 ? requestAnimationFrame(step) : 0 }
+    const here = (scrollY - walk.offsetTop) / innerHeight, back = rest(i) < here, seg = track.find((s) => s.kind !== "hold" && s.i === (back ? i : i - 1))
+    if (!seg || seg.kind === "turn") { home(); return } // a turn runs by itself
+    const inside = here > seg.from && here < seg.to, a = inside ? here : back ? seg.to : seg.from, b = back ? seg.from : seg.to
+    const ms = Math.max(360, PACE[seg.kind] * Math.abs(b - a) / (seg.to - seg.from)), t0 = performance.now()
+    const step = (t) => {
+      const v = clamp((t - t0) / ms); scrollTo(0, walk.offsetTop + mix(a, b, v) * innerHeight)
+      if (v < 1) ride = requestAnimationFrame(step); else { ride = 0; home() }
+    }
     ride = requestAnimationFrame(step)
   }
   const target = (d) => { let i = now; if (ride) i = clamp(i + 0, 0, 7); return clamp(i + d, 0, scenes.length - 1) }
@@ -166,12 +193,23 @@
     if (r.bottom < innerHeight * 0.9 || r.top > innerHeight * 0.1 || e.altKey || e.metaKey || e.ctrlKey || e.target.closest("input,select,textarea,[role=dialog]")) return
     if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); const d = e.key === "ArrowRight" ? 1 : -1; if (d > 0 && now === scenes.length - 1) again(); else glide(target(d)) }
   })
+  // the whole view follows the pointer a little, as a head does
+  const look = { x: 0, y: 0, tx: 0, ty: 0, on: 0 }
+  const follow = () => {
+    look.x += (look.tx - look.x) * 0.12; look.y += (look.ty - look.y) * 0.12
+    world.style.transform = `translate3d(${(look.x * -W * 0.011).toFixed(2)}px,${(look.y * -H * 0.009).toFixed(2)}px,0) scale(1.024)`
+    look.on = Math.abs(look.tx - look.x) + Math.abs(look.ty - look.y) > 0.002 ? requestAnimationFrame(follow) : 0
+  }
+  stage.addEventListener("pointermove", (e) => {
+    if (calm.matches || e.pointerType !== "mouse") return
+    look.tx = e.clientX / W * 2 - 1; look.ty = e.clientY / H * 2 - 1; look.on ||= requestAnimationFrame(follow)
+  }, { passive: true })
   let asked = 0
   const ask = () => { if (!asked) asked = requestAnimationFrame(() => { asked = 0; paint() }) }
   addEventListener("scroll", ask, { passive: true })
   let wide0 = 0
   addEventListener("resize", () => { if (innerWidth !== wide0 || stage.clientHeight !== H) { wide0 = innerWidth; measure() } })
   calm.addEventListener("change", measure)
-  document.fonts?.ready.then(() => paint(true))
+  document.fonts?.ready.then(() => paint(true)); addEventListener("air", () => paint(true))
   measure()
 })()

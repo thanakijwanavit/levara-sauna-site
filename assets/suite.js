@@ -17,10 +17,13 @@
       src.connect(band).connect(vol).connect(sound.destination); src.start()
     } catch { /* no sound on this device: the picture still answers */ }
   }
-  pour.addEventListener("click", () => {
+  function splash(x) { // on the stone you touch, or in the middle with the button
     stones.classList.add("on"); told.textContent = T.steam; pour.textContent = T.again; hiss()
+    stones.dispatchEvent(new CustomEvent("pour", { detail: x }))
     clearTimeout(off); off = setTimeout(() => { stones.classList.remove("on"); told.textContent = T.dry }, 7000)
-  })
+  }
+  pour.addEventListener("click", () => splash(null))
+  stones.addEventListener("click", (e) => { if (!e.target.closest("button,h2,p")) { const r = stones.getBoundingClientRect(); splash((e.clientX - r.left) / r.width) } })
 
   // ---- plan: a room opens its picture and its measures
   const rooms = $$(".plan .room"), views = $$(".view [data-room]")
@@ -36,21 +39,28 @@
 
   // ---- section: a person of your height, true to scale (centimetres)
   const tallIn = $("#height"), tallOut = $("#height-out"), upper = $("#upper"), floor = 350
-  const line = (pts, w) => `<path d="M${pts.map(([x, y]) => `${x.toFixed(1)} ${(floor - y).toFixed(1)}`).join("L")}" stroke-width="${w.toFixed(1)}"/>`
-  const ball = (x, y, r) => `<circle cx="${x.toFixed(1)}" cy="${(floor - y).toFixed(1)}" r="${r.toFixed(1)}"/>`
+  const part = (v, a, b) => Math.min(1, Math.max(0, (v - a) / (b - a)))
+  function outline(list, at) { // a traced outline: straight between its points, a little round at each of them
+    return list.map((flat) => {
+      const q = []; for (let i = 0; i < flat.length; i += 2) q.push(at(flat[i] / 1000, flat[i + 1] / 1000))
+      const near = (a, b) => { const k = Math.min(0.5, 1.3 / (Math.hypot(b[0] - a[0], b[1] - a[1]) || 1)); return `${(a[0] + (b[0] - a[0]) * k).toFixed(1)} ${(a[1] + (b[1] - a[1]) * k).toFixed(1)}` }
+      return q.map((c, i) => `${i ? "L" : "M"}${near(c, q[(i || q.length) - 1])}Q${c[0].toFixed(1)} ${c[1].toFixed(1)} ${near(c, q[(i + 1) % q.length])}`).join("") + "Z"
+    }).join("")
+  }
+  const figure = (who, at) => `<path class="towel" d="${outline(window.PEOPLE[who].towel, at)}"/><path fill-rule="evenodd" d="${outline(window.PEOPLE[who].body, at)}"/>`
   function stand() {
-    const h = +tallIn.value, up = upper.checked, seat = up ? 85 : 45, x = 50
+    const h = +tallIn.value, up = upper.checked, seat = up ? 85 : 45, lintel = 200 - h
     tallOut.textContent = `${h} ${T.cm}`
-    $("#standing").innerHTML = ball(x - 1, h * 0.932, h * 0.066) + line([[x, h * 0.775], [x + 1, h * 0.53]], h * 0.125) + line([[x + 1, h * 0.5], [x + 1, h * 0.27], [x + 2, h * 0.035]], h * 0.078) + line([[x + 1, h * 0.022], [x - h * 0.075, h * 0.018]], h * 0.036) + line([[x + 2, h * 0.79], [x + 5, h * 0.62], [x - 2, h * 0.48]], h * 0.042)
-    const hip = up ? 277 : 268, back = hip + h * 0.055, top = seat + h * 0.52, knee = hip - h * 0.245, base = up ? 45 : 0
-    const foot = Math.max(base + h * 0.04, seat - h * 0.2), fx = up ? Math.max(knee, 248) : knee + 2
-    $("#sitting").innerHTML = ball(back - h * 0.012, top - h * 0.066, h * 0.066) + line([[back, seat + h * 0.36], [hip, seat + h * 0.075]], h * 0.12) + line([[hip, seat + h * 0.05], [knee, seat + h * 0.052]], h * 0.084) + line([[knee, seat + h * 0.045], [fx, foot]], h * 0.066) + line([[fx, foot - h * 0.01], [fx - h * 0.07, foot - h * 0.016]], h * 0.034) + line([[back - 1, seat + h * 0.365], [hip - h * 0.03, seat + h * 0.2], [hip - h * 0.15, seat + h * 0.115]], h * 0.04)
+    // standing: 0.929 of the picture is the whole body. Sitting: 0.602 of it is the height over the seat, which is 52% of the body.
+    const k = h / 0.929, g = 0.52 * h / 0.6023, back = 291
+    $("#standing").innerHTML = figure("stand", (x, y) => [52 + (x - 0.289) * k, floor - (0.9557 - y) * k])
+    const legs = up ? 1 : Math.min(1.08, seat / (0.2851 * g)) // on the low bench the feet stand on the floor, on the high one they hang
+    $("#sitting").innerHTML = figure("sit", (x, y) => [back - (0.6016 - x) * g, floor - seat - (0.655 - y) * g * (y > 0.655 ? legs : 1)])
     $("#upper-bench").style.opacity = up ? 1 : 0; $("#low-back").style.opacity = up ? 0 : 1
-    const eye = top - h * 0.07, ex = back - h * 0.07, gap = Math.round(225 - top), lintel = 200 - h
-    const slope = Math.max((eye - 50) / ex, 0.02)
-    const far = Math.min(540, 65 / slope) // the line of sight ends on the water
+    const top = seat + 0.52 * h, gap = Math.round(225 - top), crown = back - 0.1 * g, ex = back - 0.154 * g, eye = seat + 0.507 * g
+    const slope = Math.max((eye - 50) / ex, 0.02), far = Math.min(540, 65 / slope) // the line of sight ends on the water
     $("#sight").setAttribute("d", `M${ex} ${floor - eye}L${-far} ${floor - Math.max(-15, 50 - slope * far)}`)
-    const a = $("#air"); a.setAttribute("d", `M${back + 2} ${floor - top - 3}V${floor - 225 + 3}`); $("#air-n").textContent = `${gap} ${T.cm}`; $("#air-n").setAttribute("y", floor - top - gap / 2 + 4)
+    $("#air").setAttribute("d", `M${crown} ${floor - top - 3}V${floor - 225 + 3}`); $("#air-n").textContent = `${gap} ${T.cm}`; $("#air-n").setAttribute("x", crown - 7); $("#air-n").setAttribute("y", floor - top - gap / 2 + 4)
     $("#r-door").textContent = lintel > 0 ? `${lintel} ${T.cm}` : T.duck
     $("#r-air").textContent = `${gap} ${T.cm}`
   }
@@ -61,7 +71,7 @@
   const coolOut = $("#cool"), day = $(".sky .day"), night = $(".sky .night"), play = $(".play")
   let cool = 10, sel = 1, timer = 0
   const clock = (m) => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`
-  const part = (v, a, b) => Math.min(1, Math.max(0, (v - a) / (b - a)))
+  const strip = $$(".strip i"), ties = $$(".ties path"), bar = $(".bar")
   const spots = [[210, 252], [118, 118], [205, 245], [318, 118], [262, 250]]
   function evening() {
     const heat = first.checked ? 5 : 15, mins = [45, heat, cool, heat, 30], start = +at.value - 45
@@ -69,6 +79,14 @@
     const times = mins.map((m) => { const s = t; t += m; return s })
     $("#at-out").textContent = clock(+at.value); $("#cool").textContent = `${cool} ${T.min}`
     bars.forEach((b, i) => { b.style.setProperty("--m", mins[i]); b.setAttribute("aria-pressed", String(i === sel)); $("b", b).textContent = clock(times[i]); $("small", b).textContent = `${mins[i]} ${T.min}` })
+    strip.forEach((b, i) => { b.style.setProperty("--m", mins[i]); b.classList.toggle("on", i === sel) })
+    if (innerWidth > 760) { // names stand above their blocks and make room for each other; a thin line joins the two
+      const W = bar.clientWidth, all = mins.reduce((a, b) => a + b, 0), wide = bars.map((b) => b.offsetWidth + 18); let sum = 0
+      const x = mins.map((m) => { const v = sum / all * W; sum += m; return v }), X = [...x]
+      for (let i = 1; i < 5; i++) X[i] = Math.max(X[i], X[i - 1] + wide[i - 1])
+      X[4] = Math.min(X[4], W - wide[4] + 18); for (let i = 3; i >= 0; i--) X[i] = Math.min(X[i], X[i + 1] - wide[i])
+      bars.forEach((b, i) => { b.style.setProperty("--x", `${X[i].toFixed(1)}px`); ties[i].setAttribute("d", `M${X[i] + 0.5} 92V104L${x[i] + 0.5} 128V${i === sel ? 138 : 150}`) })
+    }
     const s = T.steps[sel], when = times[sel] + mins[sel] / 2
     $("#s-title").textContent = s.title.replace("#", mins[sel]); $("#s-text").textContent = first.checked && s.first ? s.first : s.text; $("#s-src").innerHTML = first.checked && s.src1 ? s.src1 : s.src
     $("#ends").textContent = T.ends.replace("#", clock(t)).replace("@", clock(start))
@@ -76,7 +94,8 @@
     day.style.opacity = 1 - part(when, 17 * 60 + 10, 18 * 60); night.style.opacity = part(when, 18 * 60 + 40, 19 * 60 + 25)
   }
   const quietly = () => { clearInterval(timer); timer = 0; play.textContent = T.play }
-  bars.forEach((b, i) => b.addEventListener("click", () => { quietly(); sel = i; evening() }))
+  for (const set of [bars, strip]) set.forEach((b, i) => b.addEventListener("click", () => { quietly(); sel = i; evening() }))
+  addEventListener("resize", evening); document.fonts?.ready.then(evening)
   at.addEventListener("input", () => { evening() }); first.addEventListener("change", evening)
   $(".less").addEventListener("click", () => { cool = Math.max(5, cool - 5); evening() }); $(".more").addEventListener("click", () => { cool = Math.min(30, cool + 5); evening() })
   play.addEventListener("click", () => {
@@ -85,4 +104,9 @@
     timer = setInterval(() => { if (sel === 4) { quietly(); return } sel++; evening() }, 2600)
   })
   evening()
+
+  // ---- the appearance symbol takes the text colour of the part it lies on
+  const dark = $$(".walk,.stones,.stand,.evening"); let due = 0
+  const tone = () => { due = 0; const y = innerHeight - 24; document.body.classList.toggle("on-dark", dark.some((d) => { const r = d.getBoundingClientRect(); return r.top < y && r.bottom > y })) }
+  addEventListener("scroll", () => { due ||= requestAnimationFrame(tone) }, { passive: true }); addEventListener("resize", tone); tone()
 })()

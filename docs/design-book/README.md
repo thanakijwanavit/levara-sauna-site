@@ -17,15 +17,23 @@
 
 ## Screens, and what a visitor can do there
 
-1. **The walk** (8 pictures, wide and tall): scroll, tap the button, or use the arrow keys. A small plan shows where you stand.
+1. **The walk** (8 pictures, wide and tall): scroll, tap the button, or use the arrow keys. A small plan shows where you stand. The view follows the pointer a little; the water takes rings from your hand, the hot air stirs.
 2. **What your hands meet**: handle, boards, floor, towel. Looking only.
-3. **The stones**: pour water; steam rises and you hear it.
+3. **The stones**: tap a stone or the button; steam rises where the water fell and you hear it.
 4. **The plan**: tap a room; its picture and its measures open. Drawn from v1.0.
-5. **Stand in it**: set your height, choose the upper bench; a person at true scale stands and sits, with the air above the head in centimetres.
-6. **An evening**: choose when the first heat starts; the light over the pool and five steps follow, with minutes and their sources. First visit and cool-down can be changed.
+5. **Stand in it**: set your height, choose the upper bench; two people, drawn as outlines at true scale, stand and sit, with the air above the head in centimetres.
+6. **An evening**: choose when the first heat starts; the light over the pool and five steps follow, with minutes and their sources. Names and times stand above their blocks, joined by a thin line, so a block of five minutes stays readable. First visit and cool-down can be changed.
 7. **The library** (`docs.html`): enlarge ten drawings (drag, wheel, pinch, keys), read 18 documents with real tables, download PDFs with their size.
 
 On a phone: own tall pictures, figure and plan at the top, words and button at the bottom, the evening as a column, the section cropped to the person.
+
+## Motion
+
+- **A door** opens outward, as the documents ask for safety. The leaf shows only inside its frame, so nothing hangs over the wall.
+- **A turn** is one pan of 700 ms from wall to wall. The two pictures are two sides of one room and meet in a corner. It blurs sideways, never fades, and cannot stop half way.
+- **Words** wait until the picture stands, then come in 220 ms.
+- **Heat** is felt from 60 degrees on: the air shimmers, the edges of the picture warm up, steam moves over the stones.
+- With reduced motion the eight pictures change without any of this.
 
 ## Never
 

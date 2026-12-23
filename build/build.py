@@ -82,7 +82,7 @@ def home(L):
             out.append(f'<div class="facade" aria-hidden="true">{pic("facade", "")}</div>')
         if n in (1, 3, 5):
             out.append(f'<div class="leafcam" data-i="{n}" aria-hidden="true"><div class="leaf">{pic(s["pic"], "")}</div></div>')
-    out.append(f'<div class="veil heat"></div><div class="scrim"></div>'
+    out.append(f'<div class="veil heat"></div><div class="glow"></div><div class="scrim"></div>'
                f'<div class="gauge"><output aria-live="off" aria-label="{t("temp")}">26°</output>{mini_svg("mini", True)}</div>'
                f'<div class="next-row"><button type="button" class="btn wood next">{e(SCENES[0]["next"][i])}</button><a class="quiet to-plan" href="#plan" hidden>{t("toplan")}</a></div><div class="veil cut"></div>')
     out.append('</div>\n</section>')
@@ -110,9 +110,10 @@ def home(L):
 <div class="scroll">{section_svg(L)}</div><p class="note">{t("stand-note")}</p></section>''')
 
     bars = "".join(f'<button type="button" style="--c:{s["c"]}"><b></b><span>{e(s["name"][i])}</span> <small></small></button>' for s in STEPS)
+    strip = "".join(f'<i style="--c:{s["c"]}"></i>' for s in STEPS)
     out.append(f'''<section class="evening"><div class="sky">{one("pool-wide", W["a-sky"][i], 1100, 1672, 1672, 941, "(max-width:760px) 290vw, 100vw")}{one("pool-day-wide", "", 1100, 1672, 1672, 941, "(max-width:760px) 290vw, 100vw", "day")}{one("pool-night-wide", "", 1100, 1672, 1672, 941, "(max-width:760px) 290vw, 100vw", "night")}
 <div class="over"><h2>{t("evening")}</h2><div class="ctl"><label for="at"><span>{t("at")}</span><output id="at-out" for="at"></output></label><input type="range" id="at" min="960" max="1290" step="15" value="1065"></div></div></div>
-<div class="round"><div class="bar" role="group" aria-label="{t("steps")}">{bars}</div>
+<div class="round"><div class="bar" role="group" aria-label="{t("steps")}">{bars}<svg class="ties" aria-hidden="true">{"<path/>" * 5}</svg><div class="strip" aria-hidden="true">{strip}</div></div>
 <div class="step"><div aria-live="polite"><h3 id="s-title"></h3><p id="s-text"></p><p class="src" id="s-src"></p></div><div>{mini_svg("where", False)}<p class="src" id="ends"></p></div></div>
 <div class="opts"><button type="button" class="btn wood play">{t("play")}</button><label class="check"><input type="checkbox" id="first"><span>{t("first")}</span></label><div class="stepper"><span>{t("cool")}</span><button type="button" class="less" aria-label="{t("less")}">−</button><output id="cool"></output><button type="button" class="more" aria-label="{t("more")}">+</button></div></div>
 <p class="src care">{W["care"][i]}</p></div></section>''')
@@ -121,7 +122,7 @@ def home(L):
 <p class="small">{t("true")}</p><p class="small">{t("basis")}</p></footer>''')
     words = {k: W[k][i] for k in ("dry", "steam", "again", "cm", "min", "duck", "ends", "play", "stop")}
     words["steps"] = [{k: s[k][i] for k in ("title", "text", "src", "first", "src1") if k in s} for s in STEPS]
-    out.append(f'<script type="application/json" id="words">{json.dumps(words, ensure_ascii=False).replace("</", "<\\/")}</script>\n<script defer src="assets/walk.js"></script>\n<script defer src="assets/suite.js"></script>\n</body>\n</html>\n')
+    out.append(f'<script type="application/json" id="words">{json.dumps(words, ensure_ascii=False).replace("</", "<\\/")}</script>\n<script defer src="assets/walk.js"></script>\n<script defer src="assets/people.js"></script>\n<script defer src="assets/suite.js"></script>\n<script defer src="assets/air.js"></script>\n</body>\n</html>\n')
     return "\n".join(out)
 
 
