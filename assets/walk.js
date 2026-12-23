@@ -8,15 +8,15 @@
   const facade = stage.querySelector(".facade"), veil = stage.querySelector(".veil.heat"), cut = stage.querySelector(".veil.cut")
   const head = stage.querySelector(".head"), mini = stage.querySelector(".mini"), me = mini.querySelector(".me"), gauge = stage.querySelector(".gauge"), temp = gauge.querySelector("output")
   const next = stage.querySelector(".next"), plan = stage.querySelector(".to-plan")
-  const calm = matchMedia("(prefers-reduced-motion: reduce)"), inner = stage.querySelector(".inner")
+  const calm = matchMedia("(prefers-reduced-motion: reduce)"), inner = stage.querySelector(".inner"), lights = inner.querySelectorAll("img") // the wall as seen from the pool, and in the light of the passage
   const world = document.createElement("div"), glow = stage.querySelector(".glow"); world.className = "world" // holds all pictures, so that one blur can cover a turn
   stage.prepend(world); world.append(...scenes, facade, ...stage.querySelectorAll(".leafcam"))
   stage.append(...says) // above the shade, which lies over all pictures
 
-  // Door glass in percent of the picture: left, top, right, bottom. Pane: the window pane in front of door one. Near: the wall behind the window.
-  const wide = { ratio: 1672 / 941, pool: [35.7, 45.56, 42.05, 78.78], pane: [34.39, 24.55, 43.48, 71.63], near: [30.861, 18.278, 71.292, 77.79],
+  // Door glass in percent of the picture: left, top, right, bottom. Pane: the window pane in front of door one. Wall: the wall behind the window, which is made from the picture of door one.
+  const wide = { ratio: 1672 / 941, pool: [35.7, 45.56, 42.05, 78.78], pane: [34.39, 24.55, 43.48, 71.63], wall: [17.997, 18.278, 77.173, 88.83],
     1: [41.75, 15.7, 58.35, 93.8], 3: [42.05, 15.5, 57.85, 92], 5: [40.25, 13.6, 56.95, 93.2] }
-  const tall = { ratio: 1024 / 1536, pool: [24.28, 44.23, 35.71, 66.65], pane: [18.65, 29.95, 38.38, 61.5], near: [12.891, 26.042, 87.109, 65.365],
+  const tall = { ratio: 1024 / 1536, pool: [24.28, 44.23, 35.71, 66.65], pane: [18.65, 29.95, 38.38, 61.5], wall: [12.891, 26.042, 87.109, 76.526],
     1: [30.5, 21.4, 69.2, 89.1], 3: [33.4, 22.6, 66.6, 83.7], 5: [30.5, 20.3, 64.4, 85.8] }
   const one = { wide: [42.11, 13.71, 57.89, 96.19], tall: [32.31, 19.47, 67.69, 88.86] }
   const leafs = { 1: { hinge: 0, turn: -104 }, 3: { hinge: 1, turn: 104 }, 5: { hinge: 0, turn: 76 } }
@@ -67,7 +67,7 @@
       holder.style.perspective = 3.25 * b.w + "px"; holder.style.perspectiveOrigin = `${W / 2}px ${H * 0.52}px` // the eye is 2.6 m away from a door of 0.8 m
       leaves[i] = { holder, leaf, b }
     }
-    const r = box(g.near); Object.assign(inner.querySelector("img").style, { left: r.l + "px", top: r.t + "px", width: r.w + "px", height: r.h + "px" })
+    const r = box(g.wall); for (const m of lights) Object.assign(m.style, { left: r.l + "px", top: r.t + "px", width: r.w + "px", height: r.h + "px" })
     rise = W > 760 ? [mini.getBoundingClientRect().width + 34, 30 - gauge.offsetTop] : [0, 0]
     smear(); paint(true)
   }
@@ -124,8 +124,8 @@
     if (seg.kind === "dolly") { // from the pool, through the window, to door one
       const from = box(g.pool), to = box(one[name]), pane = box(g.pane), K = to.h / from.h, F = 1.25 * Math.max(W / pane.w, H / pane.h), v = soft(Math.min(1, u / 0.92))
       const p = 1 / (1 - v * (1 - 1 / K)), m = (p - 1) / (K - 1), cx = mix(from.x, to.x, m), cy = mix(from.y, to.y, m)
-      show([0, 1], { 1: soft(run(melt, +(u >= 0.865), 180)) }); inner.style.visibility = "visible" // one picture all the way; the change comes when both show the same view
-      const used = soft(part(u, 0.42, 0.84)); inner.style.filter = `brightness(${(1 + 0.2 * used).toFixed(3)}) saturate(${(1 - 0.32 * used).toFixed(3)})` // the eye gets used to the light inside
+      show([0, 1], { 1: soft(run(melt, +(u >= 0.865), 180)) }); inner.style.visibility = "visible" // the change comes when both show the same view: the wall in the light of the passage is that picture
+      lights[1].style.opacity = soft(part(u, 0.4, 0.82)) // the eye gets used to the light inside
       put(clips[0], 0, 0, 1); put(clips[1], 0, 0, 1)
       about(cams[0], from.x, from.y, cx, cy, p)
       about(cams[1], to.x, to.y, cx, cy, p / K)

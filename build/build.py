@@ -41,8 +41,8 @@ def pic(name, alt, sizes="100vw", eager=False, cls="", tall=True):
 
 
 # The wall behind the window, sharp enough to walk up to. walk.js puts it where it hangs in the pool picture.
-NEAR = ('<picture><source media="(max-aspect-ratio: 86/100)" type="image/webp" srcset="assets/img/near-tall-1200.webp 1200w, assets/img/near-tall-2000.webp 2000w" sizes="330vw" width="2000" height="1589">'
-        '<img src="assets/img/near-wide-2200.webp" srcset="assets/img/near-wide-1300.webp 1300w, assets/img/near-wide-2200.webp 2200w" sizes="110vw" width="2200" height="1822" alt="" loading="lazy" decoding="async"></picture>')
+NEAR = "".join('<picture><source media="(max-aspect-ratio: 86/100)" type="image/webp" srcset="assets/img/%(n)s-tall-1200.webp 1200w, assets/img/%(n)s-tall-2000.webp 2000w" sizes="330vw" width="2000" height="2040">'
+        '<img src="assets/img/%(n)s-wide-2458.webp" srcset="assets/img/%(n)s-wide-1440.webp 1440w, assets/img/%(n)s-wide-2458.webp 2458w" sizes="147vw" width="2458" height="1649" alt="" loading="lazy" decoding="async"></picture>' % {"n": n} for n in ("evening", "inside"))  # one wall in two lights
 
 
 def one(name, alt, small, big, w, h, sizes, cls=""):
