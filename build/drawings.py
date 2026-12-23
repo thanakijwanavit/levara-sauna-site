@@ -1,6 +1,6 @@
 """Plan, small plan and section, drawn from the numbers of specification v1.0. Units: centimetres."""
 P = {"infrared": ("Infrared room", "ห้องอินฟราเรด"), "hot": ("Hot room", "ห้องร้อน"), "passage": ("Passage", "โถง"), "pool": ("Pool", "สระว่ายน้ำ"), "window": ("Window", "หน้าต่าง"),
-     "entry": ("Entry", "ทางเข้า"), "title": ("Floor plan of the suite", "ผังห้องซาวน่า"), "sect": ("Section through passage and hot room", "รูปตัดผ่านโถงและห้องร้อน"), "void": ("Space for wiring and air", "ช่องสำหรับสายไฟและท่อลม"), "m": ("m", "ม."), "cm": ("cm", "ซม.")}
+     "entry": ("Entry", "ทางเข้า"), "title": ("Floor plan of the suite", "ผังห้องซาวน่า"), "sect": ("Section through passage and hot room", "รูปตัดผ่านโถงและห้องร้อน"), "void": ("Space for|wiring and air", "ช่องสำหรับ|สายไฟและท่อลม"), "m": ("m", "ม."), "cm": ("cm", "ซม.")}
 WALLS = "M0 0H462V203M462 283V295H399M63 295H0V0M0 190H72M152 190H310M390 190H462M231 0V55M231 135V190"
 
 
@@ -51,6 +51,7 @@ def plan_svg(L):
 
 def section_svg(L):
     t = lambda k: P[k][0 if L == "en" else 1]
+    void = t("void").split("|")
     boards = "".join(f"M109 {y}H295" for y in range(135, 350, 10))
     vert = "".join(f"M{x} 0V350" for x in range(12, 100, 10))
     water = "".join(f'<path d="M{x} {y}h{w}" stroke="#7fb4b8" stroke-width="1" opacity=".55"/>' for x, y, w in ((-540, 372, 80), (-430, 378, 120), (-280, 373, 90), (-190, 384, 70), (-390, 389, 60), (-520, 392, 100), (-250, 394, 60)))
@@ -71,5 +72,5 @@ def section_svg(L):
 <g class="body" fill="#fff" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><g id="standing" class="fig"></g><g id="sitting" class="fig"></g></g>
 <path id="air" d="" stroke="#fff" stroke-width="1.200"/><g class="dm"><text id="air-n" x="270" y="150" text-anchor="end">0</text>
 <path d="M-40 0V350M-44 0h8M-44 350h8" stroke="#cfe0df" stroke-width="1"/><text x="-48" y="150" text-anchor="end">3.50 {t("m")}</text>
-<text x="202" y="66" text-anchor="middle">{t("void")}</text><text x="50" y="26" text-anchor="middle">{t("passage")}</text><text x="118" y="145">{t("hot")}</text></g>
+<text x="202" y="55" text-anchor="middle">{void[0]}<tspan x="202" dy="1.3em">{void[1]}</tspan></text><text x="50" y="26" text-anchor="middle">{t("passage")}</text><text x="118" y="145">{t("hot")}</text></g>
 </svg>'''

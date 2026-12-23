@@ -165,7 +165,8 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18)}
 .sky::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0d1213 0,rgba(13,18,19,.62) 22%,rgba(13,18,19,0) 50%)}
 .sky .over{position:absolute;z-index:2;left:var(--gap);right:var(--gap);bottom:20px;display:flex;justify-content:space-between;align-items:flex-end;gap:32px;flex-wrap:wrap}
 .sky h2{max-width:11ch}
-.round{padding:26px var(--gap) clamp(72px,8vw,120px)}
+.sky .ctl{width:auto;flex:1 1 280px;max-width:440px} /* beside the heading as soon as there is room */
+.round{padding:26px var(--gap) clamp(72px,8vw,120px);overflow-x:clip} /* no sideways scroll while the list glides after a turn of the screen */
 .bar{display:flex;height:128px;margin:34px 0 0;position:relative}
 .bar button{flex:var(--m) 1 0;min-width:0;border:0;background:var(--c);color:#14100c;text-align:left;padding:12px 14px;cursor:pointer;position:relative;transition:transform .35s var(--ease);transform-origin:50% 100%;overflow:hidden;font-size:1.0625rem;line-height:1.25;border-radius:0}
 .bar button b{display:block;font-weight:400;font-size:clamp(1.35rem,2vw,1.8rem);line-height:1.15;font-variant-numeric:tabular-nums}
@@ -237,7 +238,7 @@ button.twb-launcher:hover,button.twb-launcher:focus-visible{opacity:1!important}
   .sky{height:82vh;height:82svh;min-height:540px;max-height:760px}
   .sky img{height:78%;object-position:50% 40%}
   .sky::after{background:linear-gradient(0deg,#0d1213 22%,rgba(13,18,19,.62) 33%,rgba(13,18,19,0) 52%)}
-  .sky .over{gap:26px}
+  .sky .over{gap:26px;bottom:4px}
   .bar{flex-direction:column;height:auto;margin-top:22px}
   .bar button{flex:none;height:calc(42px + var(--m)*1.15px);display:flex;justify-content:space-between;align-items:flex-start;gap:14px;transform-origin:0 50%}
   .bar button[aria-pressed=true],.bar button:hover{transform:none}
@@ -278,6 +279,10 @@ button.twb-launcher:hover,button.twb-launcher:focus-visible{opacity:1!important}
   .stand .reads{gap:6px 24px;flex-wrap:nowrap}
   .stand .reads p{max-width:19ch;font-size:1rem;line-height:1.35}
   .stand svg{padding-top:22px}
+  .sky{height:100vh;height:100svh;min-height:330px}
+  .sky h2{max-width:none;font-size:2rem}
+  .sky .over{bottom:12px}
+  .sky .ctl{flex-basis:200px;max-width:230px}
 }
 @media (min-width:761px){
   .bar{display:block;height:238px;margin-top:26px}

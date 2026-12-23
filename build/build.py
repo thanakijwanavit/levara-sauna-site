@@ -146,11 +146,26 @@ def home(L):
     return re.sub(r"assets/img/[\w-]+\.webp", dated, "\n".join(out))
 
 
+# loan words no Thai dictionary in a browser knows; "|" marks where it would cut them at the end of a line
+LOAN = {w.replace("|", ""): w.replace("|", "\u2060") for w in "ซาว|น่า ฮิ|โน|กิ เล|วา|รา เซ|รา|มิก ไอ|โซ|เมตริก เรน|เด|อร์ อลู|มิ|เนียม วา|เปอร์|บาร์|เรียร์ เรด|ซี|ดาร์ แอ|ส|เพน ส|ปรูซ เท|อร์|โม|วูด ส|เตน|เลส เทม|เปอร์ ซิ|ลิ|โคน ลา|มิ|เนต ส|ตัด".split()}
+LOAN["หาสระ"] = "หา\u200bส\u2060ระ"
+
+
+def whole(page):
+    """Keep loan words on one line in the Thai text; a line may end before and after them."""
+    def one(m):
+        t, a, b, thai = m.string, m.start(), m.end(), lambda c: "\u0e00" <= c <= "\u0e7f"
+        return ("\u200b" if a and thai(t[a - 1]) else "") + LOAN[m[0]] + ("\u200b" if b < len(t) and thai(t[b]) else "")
+    head, body = page.split("<body", 1)
+    words = re.compile("|".join(sorted(LOAN, key=len, reverse=True)))
+    return head + "<body" + re.sub(r">[^<]+<", lambda m: words.sub(one, m[0]), body)
+
+
 if __name__ == "__main__":
-    (ROOT / "index.html").write_text(home("en")); (ROOT / "index-th.html").write_text(home("th"))
+    (ROOT / "index.html").write_text(home("en")); (ROOT / "index-th.html").write_text(whole(home("th")))
     try:
         from library import page
-        (ROOT / "docs.html").write_text(page("en", head)); (ROOT / "docs-th.html").write_text(page("th", head))
+        (ROOT / "docs.html").write_text(page("en", head)); (ROOT / "docs-th.html").write_text(whole(page("th", head)))
     except ModuleNotFoundError as err:
         print("library not written:", err)
     if len(sys.argv) > 1:
