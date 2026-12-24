@@ -286,7 +286,7 @@ button.twb-launcher:hover,button.twb-launcher:focus-visible{opacity:1!important}
 .stand .top{position:absolute;z-index:2;left:0;top:clamp(60px,7vw,110px);width:56%;flex-direction:column;align-items:flex-start;gap:clamp(18px,2.4vw,34px)}
 .stand .reads{padding:0;margin:0}
 .stand svg{padding-top:clamp(60px,7vw,110px);box-sizing:content-box}
-.stand svg text{fill:#eef5f3;font-size:11px}
+.stand svg text{fill:#eef5f3;font-size:11px}.stand svg text.on{fill:#0c1f23} /* on the light wood */
 .stand .fig path{fill:#f8fbfa;stroke:none}
 .stand .fig .towel{fill:#b7cbc8}
 .stand .note{padding:0 var(--gap);color:#c3d4d2}

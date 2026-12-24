@@ -70,7 +70,7 @@ def section_svg(L):
 <g id="upper-bench" style="transition:opacity .3s;opacity:0"><path d="M255 265H295V269H255zM259 269v36" fill="#f0d6a8" stroke="#f0d6a8" stroke-width="2.500"/><path d="M287 260L294 208" stroke="#f0d6a8" stroke-width="4.500"/></g>
 <path id="sight" d="" fill="none" stroke="#f3dcb4" stroke-width="1.100" stroke-dasharray="1.500 5" stroke-linecap="round"/>
 <g class="body" fill="#fff" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><g id="standing" class="fig"></g><g id="sitting" class="fig"></g></g>
-<path id="air" d="" stroke="#fff" stroke-width="1.200"/><g class="dm"><text id="air-n" x="270" y="150" text-anchor="end">0</text>
+<path id="air" d="" stroke="#fff" stroke-width="1.200"/><g class="dm"><text id="air-n" class="on" x="270" y="150" text-anchor="end">0</text>
 <path d="M-40 0V350M-44 0h8M-44 350h8" stroke="#cfe0df" stroke-width="1"/><text x="-48" y="150" text-anchor="end">3.50 {t("m")}</text>
-<text x="202" y="55" text-anchor="middle">{void[0]}<tspan x="202" dy="1.3em">{void[1]}</tspan></text><text x="50" y="26" text-anchor="middle">{t("passage")}</text><text x="118" y="145">{t("hot")}</text></g>
+<text x="202" y="55" text-anchor="middle">{void[0]}<tspan x="202" dy="1.3em">{void[1]}</tspan></text><text x="50" y="26" text-anchor="middle">{t("passage")}</text><text class="on" x="118" y="145">{t("hot")}</text></g>
 </svg>'''
