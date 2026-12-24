@@ -1,14 +1,22 @@
 // Air and water. A canvas lies over a finished picture and draws the same picture again, with what moves in it:
 // hot air from 60 degrees on, steam over the stones, the surface of the pool, leaves in the wind. A depth map lets near things
-// move against far things under the hand (assets/depth: red is near, green is leaves). Without WebGL the plain pictures stay.
+// move against far things under the hand (assets/depth: red is near, green is leaves, blue says what fills a gap). Without WebGL the plain pictures stay.
 (() => {
   const calm = matchMedia("(prefers-reduced-motion: reduce)")
   const VS = `#version 300 es
 in vec2 a;out vec2 p;void main(){p=vec2(a.x,1.-a.y);gl_Position=vec4(a*2.-1.,0,1);}`
   const LIB = `#version 300 es
-precision highp float;in vec2 p;out vec4 o;uniform vec4 F,Y;uniform float T,Q,R;uniform sampler2D Z;
-// where the eye finds this point of the picture when it moves aside by Y.xy; what lies at depth Y.z stands still
-vec2 eye(vec2 b){vec2 u=b;for(int i=0;i<6;i++)u=b+Y.xy*(textureLod(Z,u,0.).r-Y.z);return u;}
+precision highp float;in vec2 p;out vec4 o;uniform vec4 F,Y;uniform float T,Q,R;uniform vec3 G;uniform sampler2D Z;
+float at(vec2 v){return textureLod(Z,v,0.).r;}
+// Where the eye finds this point of the picture when it moves aside by Y.xy; what lies at depth Y.z stands still, and so do the outer edges. The look goes from near to
+// far and ends at the first thing it meets, so a door frame hides what is behind it. On the other side of the frame a strip opens that no picture shows. The blue of the
+// depth map says what fills it: 0 the edge is drawn out, .04 the first colour behind it runs on, 1 leaves are mirrored, else the boards run on to the point where they meet (G: x, y above, y below), up to that height.
+vec2 eye(vec2 b){vec2 y=Y.xy*smoothstep(0.,.09,min(b.x,1.-b.x));float d=1.;for(int i=0;i<12;i++){float z=at(b+y*(d-Y.z));if(z>=d)break;
+if(z>d-1./12.&&at(b+y*(z-Y.z))>=z-.002){d=z;break;}d-=1./12.;}
+float f=d+1./12.;for(int i=0;i<5;i++){float m=(d+f)*.5;if(at(b+y*(m-Y.z))>=m)d=m;else f=m;}
+vec2 u=b+y*(d-Y.z);if(G.x>0.&&y.x!=0.){ivec2 k=textureSize(Z,0);float q=sign(y.x)*4./float(k.x),x=u.x+q,z=at(vec2(x,b.y)),n=at(vec2(u.x-q,b.y));
+if(n-z>.05&&n-z>2.5*abs(z-at(vec2(x+q,b.y)))&&n-d>.03&&d-z>.003){float w=b.x+y.x*(z-Y.z),c=texelFetch(Z,clamp(ivec2(vec2(x,b.y)*vec2(k)),ivec2(0),k-1),0).b;bool up=b.y<.5;
+if(c>.1&&c<1.){float v=up?G.y:G.z,h=v+(b.y-v)*(x-G.x)/(w-G.x);u.y=up?min(h,c):max(h,c);}if(c>0.)u.x=c<1.?x:x+u.x-w;}}return u;}
 float lod(sampler2D t){return max(0.,log2(float(textureSize(t,0).x)*F.z/R));} // one size of the picture for every pixel, else some jump to a coarse copy
 float hs(ivec2 v){uvec2 q=uvec2(v)*uvec2(1597334677u,3812015801u);return float((q.x^q.y)*1597334677u)/4294967295.;} // whole numbers: neighbours agree exactly
 float n(vec2 v){vec2 c=floor(v),f=clamp(v-c,0.,1.);ivec2 i=ivec2(c);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+ivec2(1,0)),f.x),mix(hs(i+ivec2(0,1)),hs(i+1),f.x),f.y);}
@@ -83,9 +91,11 @@ o=vec4(c+st*(1.-c*.7),1.);}`
     }
     it.picture = (img, head, stand) => { // a picture and its depth, seen from where the eye is; false while it loads
       const t = it.texture(img); if (!t) return false
-      const map = depth(img), z = map && it.texture(map), [x, y] = head.step(stand, canvas.clientWidth < 760), ratio = img.naturalWidth / img.naturalHeight
+      const map = depth(img), z = map && it.texture(map), [x] = head.step(stand, canvas.clientWidth < 760), ratio = img.naturalWidth / img.naturalHeight
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, z || t); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); it.fit(img, it.share(img), 0.5)
-      gl.uniform4f(loc.Y, z ? x * 0.03 / ratio : 0, z ? y * 0.017 : 0, map ? map.focus : 0, z ? 0.006 * head.power : 0)
+      const reach = ratio < 1 ? Math.min(1, 0.4 + 4 * Math.min(it.map[0], 1 - it.map[0] - it.map[2])) : 1 // a tablet shows a tall picture to its outer edges: there the eye moves less
+      gl.uniform4f(loc.Y, z ? x * reach * 0.03 / ratio : 0, 0, map ? map.focus : 0, z ? 0.006 * head.power : 0) // only from side to side: boards and the edge of the pool stay straight
+      gl.uniform3fv(loc.G, map?.meet || [0.5, 0.5, 0.5])
       return true
     }
     return it
@@ -93,11 +103,13 @@ o=vec4(c+st*(1.-c*.7),1.);}`
   // One depth map for every picture. FOCUS: the depth that stands still, which is the wall with the door
   const FOCUS = { "pool-wide": 0.25, "pool-tall": 0.17, "door1-wide": 0.46, "door1-tall": 0.58, "infrared-wide": 0.3, "infrared-tall": 0.2, "door3-wide": 0.33, "door3-tall": 0.25,
     "hot-wide": 0.3, "hot-tall": 0.18, "look-wide": 0.51, "look-tall": 0.59, "water-wide": 0.85, "water-tall": 0.85, "vestibule-wide": 0.4, "vestibule-tall": 0.4, "stones-dry": 0.4 }
+  // Where the boards of ceiling and floor meet in the distance: x, height for the ceiling, height for the floor
+  const MEET = { "door1-tall": [0.49, 0.48, 0.52], "door1-wide": [0.5, 0.47, 0.52], "door3-tall": [0.506, 0.47, 0.47], "door3-wide": [0.505, 0.45, 0.45] }
   const maps = new Map()
   const depth = (img) => {
     const [, dir, name, v] = (img.currentSrc || img.src).match(/^(.*)img\/([a-z0-9]+-[a-z]+)-\d+\.webp(.*)$/) || []
     if (!(name in FOCUS)) return null
-    if (!maps.has(name)) { const m = new Image(); m.src = `${dir}depth/${name}.webp${v}`; m.focus = FOCUS[name]; maps.set(name, m) }
+    if (!maps.has(name)) { const m = new Image(); m.src = `${dir}depth/${name}.webp${v}`; m.focus = FOCUS[name]; m.meet = MEET[name]; maps.set(name, m) }
     return maps.get(name)
   }
   // The eye: it follows the pointer or the finger, and sways a little by itself. "power" goes to 0 while the walk moves on.
@@ -120,7 +132,7 @@ o=vec4(c+st*(1.-c*.7),1.);}`
 
   // ---- the walk
   const stage = document.querySelector(".stage"), cams = [...document.querySelectorAll(".scene .cam")]
-  const NAMES = ["F", "T", "Q", "R", "A", "S", "W", "H", "M", "B", "N", "C", "Y", "Z"]
+  const NAMES = ["F", "T", "Q", "R", "A", "S", "W", "H", "M", "B", "N", "C", "Y", "Z", "G"]
   const SPOTS = { // in shares of the picture
     wide: { 0: { water: [[0, 0.811, 1, 1]] }, 1: {}, 2: {}, 7: {}, 3: { heat: [0, 0, 0] }, 4: { heat: [0.705, 0.765, 0.085] }, 5: { heat: [0.722, 0.655, 0.075] },
       6: { water: [[0.101, 0.58, 0.345, 0.862], [0.366, 0.58, 0.634, 0.862], [0.655, 0.58, 0.9012, 0.862]], front: 0.7 } },

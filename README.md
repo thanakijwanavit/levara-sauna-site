@@ -35,7 +35,7 @@ python3 -B ~/ai/scripts/demo-site/demo_site.py update levara-sauna OUT_DIR    # 
 | `assets/air.js` | depth, hot air from 60 °C on, steam, leaves and pool water, drawn over the finished pictures with WebGL. Without WebGL, or with reduced motion, the plain pictures stay |
 | `assets/people.js` | outlines of a standing and a seated person, traced once; `suite.js` scales them to the visitor's height |
 | `assets/img/` | pictures as WebP, a wide and a tall version of each. The build adds `?v=` made from the content: browsers keep a picture for a day, and a changed one is fetched again |
-| `assets/depth/` | one depth map per picture of the walk (red: near is bright, green: leaves). A new picture needs a new map, or none: then it stays flat |
+| `assets/depth/` | one depth map per picture of the walk (red: near is bright, green: leaves, blue: what fills the strip that opens beside a frame). `build/depth.py` makes them from the raw maps in `build/depth/`. A new picture needs a new map, or none: then it stays flat |
 | `docs/design-book/` | what the design is for and how it looks |
 
 Two PDFs exist twice in `drawings/`: the names with spaces keep old GitHub links alive, the names without spaces are the published ones.
