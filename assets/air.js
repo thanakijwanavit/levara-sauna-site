@@ -68,6 +68,7 @@ o=vec4(c+st*(1.-c*.7),1.);}`
     const at = gl.getAttribLocation(prog, "a"); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0)
     const loc = Object.fromEntries(names.map((n) => [n, gl.getUniformLocation(prog, n)])), textures = new Map()
     const it = { gl, loc, lost: false }
+    let then = 0, late = 0, fine = 1
     canvas.addEventListener("webglcontextlost", () => { it.lost = true; canvas.style.visibility = "hidden" })
     it.texture = (img) => { // one upload for every picture
       const key = img.currentSrc || img.src
@@ -79,7 +80,9 @@ o=vec4(c+st*(1.-c*.7),1.);}`
       textures.set(key, t); return t
     }
     it.fit = (img, px, py) => { // the same crop as object-fit: cover
-      const ratio = img.naturalWidth / img.naturalHeight, W = canvas.clientWidth, H = canvas.clientHeight, d = Math.min(devicePixelRatio || 1, W < 700 ? 1.75 : 1.5)
+      const ratio = img.naturalWidth / img.naturalHeight, W = canvas.clientWidth, H = canvas.clientHeight, most = Math.min(devicePixelRatio || 1, W < 700 ? 1.75 : 1.5), t = performance.now(), dt = t - then; then = t
+      late = dt > 42 && dt < 1000 ? late + 1 : Math.max(0, late - 2); if (late > 20) { late = 0; fine *= 0.8 } // a weak device draws fewer points, so the walk stays smooth
+      const d = Math.max(Math.min(1, most), most * fine)
       if (canvas.width !== Math.round(W * d) || canvas.height !== Math.round(H * d)) { canvas.width = Math.round(W * d); canvas.height = Math.round(H * d) }
       gl.viewport(0, 0, canvas.width, canvas.height)
       const w = Math.max(W, H * ratio), h = w / ratio, x = (W - w) * px, y = (H - h) * py
