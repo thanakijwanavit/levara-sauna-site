@@ -337,3 +337,23 @@ button.twb-launcher:hover,button.twb-launcher:focus-visible{opacity:1!important}
   .stand svg text{font-size:16.5px}
   .bar button span{flex:1}
 }
+
+/* Keep the mobile sheet docked even when the editor avoids page controls. */
+@media (max-width: 720px) {
+  #twb-panel { inset: auto 0 0 !important; width: auto !important; }
+}
+
+/* Leave clear water for the opening copy. Fade the lower crop into the pool. */
+@media (min-height: 601px) {
+  .js .world{translate:0 calc(-8.5% * var(--outside,1))}
+  .js .stage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:18;opacity:var(--outside,1);background:linear-gradient(transparent 65%,rgba(8,6,4,.59) 75%,var(--night) 93%)}
+  .js .say[data-scene=pool]{bottom:calc(100lvh - 100svh + 109px)}
+  .js .say[data-scene=pool] h1{font-size:clamp(2rem,min(4.3vw,6.6svh),4.5rem)}
+  .js .say[data-scene=pool] p{margin-top:8px}
+}
+@media (max-width:760px) and (min-height:601px) {
+  .js .world{translate:0 calc(-5% * var(--outside,1))}
+  .js .stage::after{background:linear-gradient(transparent 57%,rgba(8,6,4,.59) 66%,var(--night) 96%)}
+  .js .say[data-scene=pool]{bottom:calc(100lvh - 100svh + 96px)}
+  .js .say[data-scene=pool] h1{font-size:min(10.5vw,4.9svh);max-width:none}
+}

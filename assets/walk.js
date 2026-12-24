@@ -166,6 +166,8 @@
     temp.textContent = Math.round(t) + "°"
     temp.style.color = `rgb(${mix(207, 255, heat) | 0},${mix(230, 148, heat) | 0},${mix(232, 92, heat) | 0})`
     veil.style.opacity = heat * 0.12; glow.style.opacity = part(t, 50, 90)
+    // Lift all aligned layers together, returning to the original framing on entry.
+    stage.style.setProperty("--outside", out.toFixed(3))
     stage.air?.(a, b, q, t)
     head.style.opacity = 1 - quiet; mini.style.opacity = 1 - Math.max(rise[0] ? part(t, 62, 72) : quiet, rise[0] && out)
     const up = soft(part(t, 62, 90)); gauge.style.transform = `translate3d(${(rise[0] * Math.max(up, out)).toFixed(1)}px,${(rise[1] * up).toFixed(1)}px,0)` // heat rises: the figure leaves the stones free
