@@ -124,9 +124,13 @@ def home(L):
     out.append(f'<div class="head"><a class="mark" href="#top" aria-label="{t("mark")}">{t("mark")}</a><nav aria-label="{t("nav")}"><a href="{docs}">{t("library")}</a><a href="{"index-th.html" if L == "en" else "index.html"}" lang="{"th" if L == "en" else "en"}" hreflang="{"th" if L == "en" else "en"}">{"ไทย" if L == "en" else "English"}</a></nav></div>')
     for n, s in enumerate(SCENES):
         tag = "h1" if n == 0 else "h2"
+        heading = e(s["title"][i])
+        if n == 0 and L == "th":
+            doors, temperature = heading.split(" ", 1)
+            heading = f'{doors} <span class="temperature">{temperature}</span>'
         over = f'<div class="inner later" aria-hidden="true">{NEAR}</div>' if n == 0 else ""
         out.append(f'<article class="scene{" later" if n else ""}" data-scene="{s["id"]}"><div class="clip"><div class="cam">{pic(s["pic"], s["alt"][i], eager=n == 0)}{over}</div></div>'
-                   f'<div class="say" data-scene="{s["id"]}" data-next="{e(s["next"][i])}"><{tag}>{e(s["title"][i])}</{tag}><p>{e(s["text"][i])}</p></div></article>')
+                   f'<div class="say" data-scene="{s["id"]}" data-next="{e(s["next"][i])}"><{tag}>{heading}</{tag}><p>{e(s["text"][i])}</p></div></article>')
         if n == 0:
             out.append(f'<div class="facade later" aria-hidden="true">{pic("facade", "")}</div>')
         if n in (1, 3, 5):
