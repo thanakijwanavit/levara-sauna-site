@@ -58,7 +58,12 @@ try{
     assert.equal(state.wasm,side==='candidate')
     assert.ok(changed>10,'No visible water movement')
     assert.deepEqual(errors,[])
-    const row={width,pair,side,visit,first:info.first,changed,MB:bytes/1e6,...state}
+    const fps=await page.evaluate(async()=>{
+     const start=samples.draws
+     await new Promise(resolve=>setTimeout(resolve,1000))
+     return samples.draws-start
+    })
+    const row={width,fps,pair,side,visit,first:info.first,changed,MB:bytes/1e6,...state}
     console.log(JSON.stringify(row))
     rows.push(row)
     fs.writeFileSync('evidence/pool.json',JSON.stringify(rows,null,2))
@@ -70,7 +75,6 @@ try{
    await page.close()
    if(side===(pair%2?'original':'candidate'))assert.equal(rows.at(-1).offline,rows.at(-3).offline)
   }
-  assert.equal(rows.at(-1).offline,rows.at(-3).offline)
  }
 }finally{
  fs.writeFileSync('evidence/pool.json',JSON.stringify(rows,null,2))

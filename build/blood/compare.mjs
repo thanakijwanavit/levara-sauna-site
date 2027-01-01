@@ -39,15 +39,15 @@ try{
   for(const visit of ['cold','return']){
    const values=(side,key)=>pool.filter(r=>r.width===width&&r.visit===visit&&r.side===side)
     .map(r=>r[key]).sort((x,y)=>x-y)
-   for(const key of visit==='cold'?['first','seconds','MB']:['seconds','MB']){
+   for(const key of visit==='cold'?['first','seconds','MB','fps']:['seconds','MB','fps']){
     const old=values('original',key),port=values('candidate',key)
     for(const sample of [old,port]){
      assert.equal(sample.length,5)
      assert.ok(sample.every(n=>Number.isFinite(n)&&n>0))
     }
     const limit=key==='MB'?old[4]:old[2]+0.050
-    const slower=port[2]>limit
-    console.log(width,visit,key,'5-pair medians',old[2],port[2],slower?'regression':'within limit')
+    const slower=key==='fps'?port[2]<old[0]:port[2]>limit
+    console.log(width,visit,key,'5-pair medians',old[2],port[2],'original range',old[0],old[4],slower?'regression':'within limit')
     if(slower)process.exitCode=1
    }
   }
