@@ -19,3 +19,13 @@ first picture, motion and WebGPU draws. Also run the existing
 at 1440x900. Compare the two builds on one machine, with identical network
 conditions. Require all eight views, Thai, return, device loss, fallbacks
 and timing. Keep the public original unchanged.
+
+Use `node build/blood/stage.mjs ORIGINAL_DIR NEW_EMPTY_PATH` to stage the
+exact upload. It checks all four documents against the reference and keeps
+the public technical files at their original addresses. Never publish the
+checkout or the build directory. Run
+`node build/blood/compare.mjs ORIGINAL_DIR STAGED_DIR BLOOD_PORT_DIR` with
+the dependencies installed in BLOOD_PORT_DIR. The ephemeral test listener
+binds only to loopback and closes on exit. The pool probe checks real water
+pixels and hardware draw calls before input, even when the generic report
+detects the lower evening planner's Play button.

@@ -1,0 +1,35 @@
+// Stage only the four public pages and their runtime assets. Keep the
+// existing public document links without republishing project papers.
+import {mkdir,copyFile,readFile,writeFile,readdir} from 'node:fs/promises'
+import {join} from 'node:path'
+import assert from 'node:assert/strict'
+const [original,out]=process.argv.slice(2)
+assert.ok(original&&out,'node build/blood/stage.mjs ORIGINAL_DIR NEW_EMPTY_PATH')
+await mkdir(out)
+const origin='https://levara-sauna.tenxor.sh/'
+const files=/\b((?:data-src|src|href)=")((?:(?:drawings|floor-plans|calculations|specifications|schedules)\/[^"]+|[\w-]+\.md))"/g
+const loader='<script defer src="assets/sauna.js"></script>\n'
+for(const name of ['index.html','index-th.html','docs.html','docs-th.html']){
+ const html=await readFile(name,'utf8')
+ assert.equal(html.split(loader).length,2)
+ assert.equal(html.replace(loader,''),await readFile(join(original,name),'utf8'),name+' differs from frozen text or layout')
+ const page=html.replace(files,(_,attr,path)=>attr+origin+path+'"')
+ assert.equal(page.replace(files,'FAIL'),page)
+ await writeFile(join(out,name),page)
+}
+const changed=new Set(['assets/walk.js','assets/suite.js','assets/library.js','assets/air.js'])
+async function assets(dir){
+ await mkdir(join(out,dir))
+ for(const entry of await readdir(dir,{withFileTypes:true})){
+  const path=join(dir,entry.name)
+  if(entry.isDirectory()){await assets(path);continue}
+  assert.ok(entry.isFile()&&!entry.name.startsWith('.'),path)
+  if(path!=='assets/sauna.js'&&!changed.has(path)){
+   assert.ok((await readFile(path)).equals(await readFile(join(original,path))),path)
+  }
+  await copyFile(path,join(out,path))
+ }
+}
+await assets('assets')
+assert.ok((await readFile(join(out,'assets/sauna.js'),'utf8')).includes('WebAssembly.Instance'))
+console.log('Four pages, original content, runtime assets only',out)
