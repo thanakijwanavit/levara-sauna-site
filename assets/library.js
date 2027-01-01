@@ -5,10 +5,10 @@
   const draw = () => { img.style.transform = `translate(${x}px,${y}px) scale(${s})` }
   const hold = () => { // keep the sheet in view
     const W = pane.clientWidth, H = pane.clientHeight, a = w * s, b = h * s
-    x = a <= W ? (W - a) / 2 : Math.min(0, Math.max(W - a, x)); y = b <= H ? (H - b) / 2 : Math.min(0, Math.max(H - b, y)); draw()
+    x = window.sauna.pan(W, a, x); y = window.sauna.pan(H, b, y); draw()
   }
   const fit = () => { low = Math.min(pane.clientWidth / w, pane.clientHeight / h) * 0.96; s = low; x = y = 0; hold() }
-  const zoom = (k, px = pane.clientWidth / 2, py = pane.clientHeight / 2) => { const n = Math.min(low * 14, Math.max(low, s * k)); x = px - (px - x) * n / s; y = py - (py - y) * n / s; s = n; hold() }
+  const zoom = (k, px = pane.clientWidth / 2, py = pane.clientHeight / 2) => { const n = window.sauna.zoom(low, s * k); x = px - (px - x) * n / s; y = py - (py - y) * n / s; s = n; hold() }
   document.querySelectorAll(".open").forEach((b) => b.addEventListener("click", () => {
     back = b; const scale = b.dataset.src.includes(".svg") ? 3 : 1 // vector drawings stay sharp
     w = b.dataset.w * scale; h = b.dataset.h * scale; img.width = w; img.height = h; img.src = b.dataset.src; img.alt = title.textContent = b.dataset.name; link.href = b.dataset.src

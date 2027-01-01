@@ -130,5 +130,5 @@ def page(L, head, editor):
     o.append(f'<details class="orig"><summary><span>{t("orig")}</span></summary><p>{t("orig-p")}</p>{table([t("file"), t("size")], [row(f, f"{n}, {f.rsplit(chr(46), 1)[1].upper()}") for f, n in rest], L)}</details>')
     o.append(f'<h2 class="next-h">{t("shops")}</h2>{table([t("shop"), t("sells")], [[f"<a href={chr(34)}{u}{chr(34)}>{n}</a>", e((en, th)[i])] for n, u, en, th in SHOPS], L)}<p class="hint end">{t("true")}</p></section>\n</main>')
     o.append(f'''<dialog class="viewer" aria-label="{t("viewer")}"><div class="v-bar"><strong></strong><span><button type="button" data-do="out" aria-label="{t("out")}">−</button><button type="button" data-do="in" aria-label="{t("in")}">+</button><button type="button" data-do="fit">{t("fit")}</button><a target="_blank" rel="noopener">{t("open")}</a><button type="button" data-do="close">{t("close")}</button></span></div><div class="v-pane" tabindex="0"><img alt=""></div></dialog>
-<script defer src="assets/library.js"></script>\n{editor}\n</body>\n</html>\n''')
+<script defer src="assets/sauna.js"></script>\n<script defer src="assets/library.js"></script>\n{editor}\n</body>\n</html>\n''')
     return "\n".join(o)

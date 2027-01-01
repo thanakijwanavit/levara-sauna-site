@@ -33,21 +33,18 @@
   // hold = standing still, then the way on to the next picture
   const temps = [26, 26, 55, 60, 90, 90, 26, 26]
   const ways = ["dolly", "door", "turn", "door", "turn", "door", "turn"]
-  const LEN = { dolly: 1.7, door: 1.5, turn: 0.4 }, HOLD = 0.6, PACE = { dolly: 2500, door: 1900 }, TURN = 700 // screens to scroll; milliseconds after a tap; a turn always takes 700 ms
+  const { span, segment, advance, mix, part, soft, rush } = window.sauna
+  const HOLD = span(2), PACE = { dolly: 2500, door: 1900 }, TURN = 700 // screens to scroll; milliseconds after a tap; a turn always takes 700 ms
   const track = []
   let total = 0
   scenes.forEach((_, i) => {
-    track.push({ kind: "hold", i, from: total, to: total += i ? HOLD : 0.06 })
-    if (ways[i]) track.push({ kind: ways[i], i, from: total, to: total += LEN[ways[i]] })
+    track.push({ kind: "hold", i, from: total, to: total += span(2 * i) })
+    if (ways[i]) track.push({ kind: ways[i], i, from: total, to: total += span(2 * i + 1) })
   })
   // Where the visitor stands (metres along the suite, metres from the pool wall) and looks (degrees).
   const spots = [[2.31, -0.95, -90], [1.12, 0.42, -90], [1.12, 1.75, -90], [1.9, 1.98, 0], [3.0, 1.95, 0], [3.5, 1.95, 90], [3.5, 0.55, 90], [2.7, 0.5, 180]]
 
-  const mix = (a, b, t) => a + (b - a) * t
-  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
-  const part = (v, a, b) => clamp((v - a) / (b - a))
-  const soft = (t) => t * t * (3 - 2 * t)
-  const rush = (t) => t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2
+  const clamp = (v, a = 0, b = 1) => window.sauna.clamp(v, a, b)
   let W = 1, H = 1, g = wide, name = "wide", leaves = {}, rise = [0, 0]
 
   // blur in the direction of the turn only, in eight steps
@@ -96,7 +93,7 @@
   const run = (it, goal, ms) => { // the scroll only starts it, then it runs by itself: nobody can stop half way
     if (it.p !== goal) {
       const time = performance.now(), step = (time - (it.at || time - 16)) / ms
-      it.p = goal ? Math.min(1, it.p + step) : Math.max(0, it.p - step); it.at = it.p === goal ? 0 : time
+      it.p = advance(it.p, goal, step); it.at = it.p === goal ? 0 : time
       requestAnimationFrame(() => paint(true))
     }
     return it.p
@@ -107,9 +104,9 @@
     last = y
     let seg, u, i
     if (calm.matches) {
-      i = clamp(Math.round(y / 0.6), 0, scenes.length - 1); seg = { kind: "hold", i }; u = 0.5
+      i = clamp(Math.round(y / HOLD), 0, scenes.length - 1); seg = { kind: "hold", i }; u = 0.5
     } else {
-      seg = track.find((s) => y <= s.to) || track[track.length - 1]; u = clamp((y - seg.from) / (seg.to - seg.from)); i = seg.i
+      seg = track[segment(y)]; u = clamp((y - seg.from) / (seg.to - seg.from)); i = seg.i
     }
     scenes.forEach((s) => { s.style.transform = "" }); world.style.filter = ""
     facade.style.visibility = inner.style.visibility = "hidden"; hideLeaves()
@@ -185,7 +182,7 @@
   }
 
   // where picture i stands still, in heights of the stage (innerHeight changes when a phone folds its address bar)
-  const rest = (i) => calm.matches ? i * 0.6 : (track.find((s) => s.kind === "hold" && s.i === i).from + (i ? HOLD / 2 : 0))
+  const rest = (i) => calm.matches ? i * HOLD : (track[2 * i].from + (i ? HOLD / 2 : 0))
   let ride = 0
   const stop = () => { cancelAnimationFrame(ride); ride = 0 }
   function glide(i) { // starts with the first moving frame, so the picture answers at once

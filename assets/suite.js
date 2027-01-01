@@ -53,7 +53,7 @@
 
   // ---- section: a person of your height, true to scale (centimetres)
   const tallIn = $("#height"), tallOut = $("#height-out"), upper = $("#upper"), floor = 350
-  const part = (v, a, b) => Math.min(1, Math.max(0, (v - a) / (b - a)))
+  const { part, headroom, duration, start: stepStart, clamp } = window.sauna
   function outline(list, at) { // a traced outline: straight between its points, a little round at each of them
     return list.map((flat) => {
       const q = []; for (let i = 0; i < flat.length; i += 2) q.push(at(flat[i] / 1000, flat[i + 1] / 1000))
@@ -63,7 +63,7 @@
   }
   const figure = (who, at) => `<path class="towel" d="${outline(window.PEOPLE[who].towel, at)}"/><path fill-rule="evenodd" d="${outline(window.PEOPLE[who].body, at)}"/>`
   function stand() {
-    const h = +tallIn.value, up = upper.checked, seat = up ? 85 : 45, lintel = 200 - h
+    const h = +tallIn.value, up = upper.checked, seat = window.sauna.seat(up), lintel = 200 - h
     tallOut.textContent = `${h} ${T.cm}`
     // standing: 0.929 of the picture is the whole body. Sitting: 0.602 of it is the height over the seat, which is 52% of the body.
     const k = h / 0.929, g = 0.52 * h / 0.6023, back = 291
@@ -71,7 +71,7 @@
     const legs = up ? 1 : Math.min(1.08, seat / (0.2851 * g)) // on the low bench the feet stand on the floor, on the high one they hang
     $("#sitting").innerHTML = figure("sit", (x, y) => [back - (0.6016 - x) * g, floor - seat - (0.655 - y) * g * (y > 0.655 ? legs : 1)])
     $("#upper-bench").style.opacity = up ? 1 : 0; $("#low-back").style.opacity = up ? 0 : 1
-    const top = seat + 0.52 * h, gap = Math.round(225 - top), crown = back - 0.1 * g, ex = back - 0.154 * g, eye = seat + 0.507 * g
+    const top = seat + 0.52 * h, gap = headroom(h, up), crown = back - 0.1 * g, ex = back - 0.154 * g, eye = seat + 0.507 * g
     const slope = Math.max((eye - 50) / ex, 0.02), far = Math.min(540, 65 / slope) // the line of sight ends on the water
     $("#sight").setAttribute("d", `M${ex} ${floor - eye}L${-far} ${floor - Math.max(-15, 50 - slope * far)}`)
     $("#air").setAttribute("d", `M${crown} ${floor - top - 3}V${floor - 225 + 3}`); $("#air-n").textContent = `${gap} ${T.cm}`; $("#air-n").setAttribute("x", crown - 7); $("#air-n").setAttribute("y", floor - top - gap / 2 + 4)
@@ -88,9 +88,10 @@
   const strip = $$(".strip i"), ties = $$(".ties path"), bar = $(".bar")
   const spots = [[210, 252], [118, 118], [205, 245], [318, 118], [262, 250]]
   function evening() {
-    const heat = first.checked ? 5 : 15, mins = [45, heat, cool, heat, 30], start = +at.value - 45
-    let t = start
-    const times = mins.map((m) => { const s = t; t += m; return s })
+    const arrival = +at.value, short = first.checked
+    const mins = bars.map((_, i) => duration(i, short, cool))
+    const times = bars.map((_, i) => stepStart(i, arrival, short, cool))
+    const start = times[0], t = stepStart(bars.length, arrival, short, cool)
     $("#at-out").textContent = clock(+at.value); $("#cool").textContent = `${cool} ${T.min}`
     bars.forEach((b, i) => { b.style.setProperty("--m", mins[i]); b.setAttribute("aria-pressed", String(i === sel)); $("b", b).textContent = clock(times[i]); $("small", b).textContent = `${mins[i]} ${T.min}` })
     strip.forEach((b, i) => { b.style.setProperty("--m", mins[i]); b.classList.toggle("on", i === sel) })
@@ -112,7 +113,7 @@
   for (const set of [bars, strip]) set.forEach((b, i) => b.addEventListener("click", () => { quietly(); sel = i; evening() }))
   addEventListener("resize", evening); document.fonts?.ready.then(evening)
   at.addEventListener("input", () => { evening() }); first.addEventListener("change", evening)
-  $(".less").addEventListener("click", () => { cool = Math.max(5, cool - 5); evening() }); $(".more").addEventListener("click", () => { cool = Math.min(30, cool + 5); evening() })
+  $(".less").addEventListener("click", () => { cool = clamp(cool - 5, 5, 30); evening() }); $(".more").addEventListener("click", () => { cool = clamp(cool + 5, 5, 30); evening() })
   play.addEventListener("click", () => {
     if (timer) { quietly(); return }
     sel = 0; evening(); play.textContent = T.stop

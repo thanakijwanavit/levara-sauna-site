@@ -140,8 +140,9 @@ return vec4f(c+t*(1.-c*.7),1.);}`
     for (const k of ["pointerleave", "pointerup", "pointercancel"]) el.addEventListener(k, home, { passive: true })
     v.step = (stand, touch) => {
       const t = performance.now(), dt = Math.min(60, t - v.then); v.then = t
-      v.x += (tx - v.x) * (1 - Math.exp(-dt / 150)); v.y += (ty - v.y) * (1 - Math.exp(-dt / 150))
-      v.power += (stand - v.power) * (1 - Math.exp(-dt / (stand ? 380 : 70)))
+      const follow = 1 - Math.exp(-dt / 150)
+      v.x = window.sauna.mix(v.x, tx, follow); v.y = window.sauna.mix(v.y, ty, follow)
+      v.power = window.sauna.mix(v.power, stand, 1 - Math.exp(-dt / (stand ? 380 : 70)))
       const own = touch ? 0.62 : 0.3
       return [(v.x * (1 - own * 0.4) + own * Math.sin(t / 2300)) * v.power, (v.y * 0.8 + own * 0.5 * Math.sin(t / 3100 + 1)) * v.power]
     }
@@ -166,7 +167,7 @@ return vec4f(c+t*(1.-c*.7),1.);}`
     const img = cams[at].querySelector(":scope > picture img")
     ask = requestAnimationFrame(draw)
     if (!room.picture(img, head, stand)) return
-    const heat = s.heat ? Math.min(1, Math.max(0, (temp - 54) / 36)) : 0
+    const heat = s.heat ? window.sauna.part(temp, 54, 90) : 0
     room.set("T", now()); room.set("A", heat ? 0.0004 + 0.0006 * heat : 0); room.set("S", 0.42 * heat)
     room.set("H", s.heat || [0, 0, 0]); room.set("W", s.water ? 1 : 0)
     room.set("B", (s.water || []).concat(pads).slice(0, 3).flat()); room.set("N", s.front || 9)

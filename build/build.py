@@ -175,7 +175,7 @@ def home(L):
 <p class="small">{t("true")}</p><p class="small">{t("basis")}</p></footer>''')
     words = {k: nb(W[k][i]) for k in ("dry", "steam", "again", "cm", "min", "duck", "ends", "play", "stop")}
     words["steps"] = [{k: nb(s[k][i]) for k in ("title", "text", "src", "first", "src1") if k in s} for s in STEPS]
-    out.append(f'<script type="application/json" id="words">{json.dumps(words, ensure_ascii=False).replace("</", "<\\/")}</script>\n<script defer src="assets/walk.js"></script>\n<script defer src="assets/people.js"></script>\n<script defer src="assets/suite.js"></script>\n<script defer src="assets/air.js"></script>\n{EDITOR}\n</body>\n</html>\n')
+    out.append(f'<script type="application/json" id="words">{json.dumps(words, ensure_ascii=False).replace("</", "<\\/")}</script>\n<script defer src="assets/sauna.js"></script>\n<script defer src="assets/walk.js"></script>\n<script defer src="assets/people.js"></script>\n<script defer src="assets/suite.js"></script>\n<script defer src="assets/air.js"></script>\n{EDITOR}\n</body>\n</html>\n')
     page = re.sub(r'(<source[^>]*? srcset="(assets/img/[\w-]+\.webp)[^>]*>)?(<img[^>]*? src="(assets/img/[\w-]+\.webp)")', toned, "\n".join(out))
     return re.sub(r"assets/img/[\w-]+\.webp", dated, page)
 
