@@ -1,0 +1,11 @@
+{
+  "name": "pixi.js",
+  "version": "8.24.0",
+  "commit": "faa85b9db4656c4cfcca7ad21a2d0049b18ff85b",
+  "source": "https://github.com/pixijs/pixijs/releases/tag/v8.24.0",
+  "package": "https://registry.npmjs.org/pixi.js/-/pixi.js-8.24.0.tgz",
+  "integrity": "sha512-7RiwAqZAtePa9t52rQkeP/thD6uvfo+mN3/ysJAdTvfYmYhB9Oe7DtDrQ0CZrM03j4dVUC5UbI2VBtGFY1potw==",
+  "licence": "MIT, assets/pixi-licence.txt",
+  "checked": "2027-01-01: the newest stable version",
+  "file": "assets/pixi-ca1defe9cb.js"
+}
