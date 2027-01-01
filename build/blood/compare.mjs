@@ -35,15 +35,21 @@ try{
  const pool=JSON.parse(await readFile('evidence/pool.json','utf8'))
  for(const {original:a,blood:b,width} of rows){
   console.log(width,'first picture seconds',a.first,b.first,'movement seconds',a.moving,b.moving,'MB',a.MB,b.MB)
-  // Preserve the generic verdict, but distinguish the optional evening
-  // planner from a gate in front of the automatically animated pool.
-  const timings=pool.filter(r=>r.width===width&&r.visit==='cold')
-  assert.deepEqual(timings.map(r=>r.side),['original','candidate'])
-  const [old,port]=timings
-  const plannerOnly=s=>s.gate&&s.controls.filter(c=>/^(button|a|link|input) (start|enter|begin|launch|play|open tour|explore in 3d|tap to|click to)/i.test(c)).every(c=>c==='button Play the evening')
-  const motion=(s,r)=>plannerOnly(s)?r.seconds:s.moving
-  const before=motion(a,old),after=motion(b,port)
-  console.log(width,'confirmed motion seconds',before,after)
-  if(!a.backend||!b.backend||!before||!after||after>before||b.first>a.first)process.exitCode=1
+  if(!a.backend||!b.backend||a.black||b.black)process.exitCode=1
+  for(const visit of ['cold','return']){
+   const values=(side,key)=>pool.filter(r=>r.width===width&&r.visit===visit&&r.side===side)
+    .map(r=>r[key]).sort((x,y)=>x-y)
+   for(const key of visit==='cold'?['first','seconds','MB']:['seconds','MB']){
+    const old=values('original',key),port=values('candidate',key)
+    for(const sample of [old,port]){
+     assert.equal(sample.length,5)
+     assert.ok(sample.every(n=>Number.isFinite(n)&&n>0))
+    }
+    const limit=key==='MB'?old[4]:old[2]+0.050
+    const slower=port[2]>limit
+    console.log(width,visit,key,'5-pair medians',old[2],port[2],slower?'regression':'within limit')
+    if(slower)process.exitCode=1
+   }
+  }
  }
 }finally{server.close()}

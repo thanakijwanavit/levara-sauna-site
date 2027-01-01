@@ -6,15 +6,18 @@ import fs from 'node:fs'
 const require=createRequire(process.env.PLAYWRIGHT_AT)
 const {chromium}=require('playwright'), {PNG}=require('pngjs')
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-gpu','--disable-webgl']})
+const {capture}=await import(new URL('./compare.js','file://'+process.env.PLAYWRIGHT_AT))
 const rows=[]
 try{
  for(const width of [390,1440]){
   const height=width===390?844:900
-  for(const side of ['original','candidate']){
+  for(let pair=0;pair<5;pair++)for(const side of pair%2?['candidate','original']:['original','candidate']){
    const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1})
    const errors=[]
    page.on('pageerror',e=>errors.push(e.message))
    const url=process.argv[side==='original'?2:3]
+   const {info}=await capture(browser,url,width,1)
+   assert.ok(info.first&&info.backend==='WebGPU'&&!info.black)
    await page.addInitScript(()=>{
     window.samples={draws:0,firstDraw:null,software:false}
     const adapter=GPUAdapter.prototype.requestDevice
@@ -55,16 +58,17 @@ try{
     assert.equal(state.wasm,side==='candidate')
     assert.ok(changed>10,'No visible water movement')
     assert.deepEqual(errors,[])
-    const row={width,side,visit,changed,MB:bytes/1e6,...state}
+    const row={width,pair,side,visit,first:info.first,changed,MB:bytes/1e6,...state}
     console.log(JSON.stringify(row))
     rows.push(row)
     fs.writeFileSync('evidence/pool.json',JSON.stringify(rows,null,2))
-    if(visit==='cold')await page.screenshot({path:'evidence/'+side+'-'+width+'.png'})
+    if(visit==='cold'&&pair===0)await page.screenshot({path:'evidence/'+side+'-'+width+'.png'})
    }
    await page.context().setOffline(true)
    const offline=await page.reload({waitUntil:'domcontentloaded',timeout:8000}).then(r=>r?.ok()||false,()=>false)
    rows.at(-1).offline=offline
    await page.close()
+   if(side===(pair%2?'original':'candidate'))assert.equal(rows.at(-1).offline,rows.at(-3).offline)
   }
   assert.equal(rows.at(-1).offline,rows.at(-3).offline)
  }

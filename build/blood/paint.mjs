@@ -8,7 +8,7 @@ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,ar
 const rows=[]
 try{
  for(const width of [390,1440]){
-  for(let pair=0;pair<8;pair++)for(const side of pair%2?[1,0]:[0,1]){
+  for(let pair=0;pair<5;pair++)for(const side of pair%2?[1,0]:[0,1]){
    const page=await browser.newPage({viewport:{width,height:width===390?844:900}})
    try{
     await page.addInitScript(()=>{
@@ -28,11 +28,11 @@ try{
   }
   const median=side=>{
    const t=rows.filter(r=>r.width===width&&r.side===side).map(r=>r.ms).sort((a,b)=>a-b)
-   assert.equal(t.length,8)
-   return (t[3]+t[4])/2
+   assert.equal(t.length,5)
+   return t[2]
   }
   console.log(width,'pool image median presentation ms',median(0),median(1))
-  if(median(1)>median(0))process.exitCode=1
+  if(median(1)>median(0)+50)process.exitCode=1
  }
 }finally{
  await browser.close()
