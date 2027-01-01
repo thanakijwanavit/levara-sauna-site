@@ -3,6 +3,10 @@
 import {mkdir,copyFile,readFile,writeFile,readdir} from 'node:fs/promises'
 import {join} from 'node:path'
 import assert from 'node:assert/strict'
+import {createRequire} from 'node:module'
+const {transform}=createRequire(new URL('../pixi/package.json',import.meta.url))('esbuild')
+const runtime=await readFile('assets/sauna.js','utf8')
+assert.ok(runtime.includes('WebAssembly.Instance'))
 const [original,out]=process.argv.slice(2)
 assert.ok(original&&out,'node build/blood/stage.mjs ORIGINAL_DIR NEW_EMPTY_PATH')
 await mkdir(out)
@@ -13,7 +17,7 @@ for(const name of ['index.html','index-th.html','docs.html','docs-th.html']){
  const html=await readFile(name,'utf8')
  assert.equal(html.split(loader).length,2)
  assert.equal(html.replace(loader,''),await readFile(join(original,name),'utf8'),name+' differs from frozen text or layout')
- const page=html.replace(files,(_,attr,path)=>attr+origin+path+'"')
+ const page=html.replace(loader,'').replace(files,(_,attr,path)=>attr+origin+path+'"')
  assert.equal(page.replace(files,'FAIL'),page)
  await writeFile(join(out,name),page)
 }
@@ -24,12 +28,21 @@ async function assets(dir){
   const path=join(dir,entry.name)
   if(entry.isDirectory()){await assets(path);continue}
   assert.ok(entry.isFile()&&!entry.name.startsWith('.'),path)
-  if(path!=='assets/sauna.js'&&!changed.has(path)){
+  if(path==='assets/sauna.js')continue
+  if(changed.has(path)){
+   const entry=path==='assets/walk.js'||path==='assets/library.js'
+   const source=(entry?runtime+';\n':'')+await readFile(path,'utf8')
+   const {code}=await transform(source,{minify:true,target:'es2022',charset:'utf8'})
+   if(entry)assert.ok(code.includes('WebAssembly.Instance'))
+   await writeFile(join(out,path),code)
+   continue
+  }
+  {
    assert.ok((await readFile(path)).equals(await readFile(join(original,path))),path)
   }
   await copyFile(path,join(out,path))
  }
 }
 await assets('assets')
-assert.ok((await readFile(join(out,'assets/sauna.js'),'utf8')).includes('WebAssembly.Instance'))
+
 console.log('Four pages, original content, runtime assets only',out)
