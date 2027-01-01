@@ -59,11 +59,14 @@ let puff=smoothstep(.24,.78,fb(a*vec2f(2.7,2.2)+k*1.5+vec2f(0.,T*.42)));
 var t=(mix(s0,s1,h)*(.12+1.05*puff)+soft*.14)*rise*close*M*(1.-.75*smoothstep(.5,.78,e.y));t/=1.+t*.85;
 return vec4f(c+t*(1.-c*.7),1.);}`
 
-  // PixiJS and the graphics card come once for all layers, after the first picture: the page stands without them
+  // Ask for the adapter while the first picture loads. Only fetch Pixi once
+  // the picture is available, and only for a real hardware adapter.
   const layers = new Set(); let card = null, falls = 0
   const first = () => new Promise((go) => { const img = document.querySelector(".scene img"); if (img.complete) return go(); for (const k of ["load", "error"]) img.addEventListener(k, go, { once: true }); setTimeout(go, 4000) })
+  let pendingAdapter
+  const adapterForPage = () => pendingAdapter ||= navigator.gpu.requestAdapter({ powerPreference: "high-performance" }).catch(() => null)
   const open = () => card ||= (async () => {
-    const adapter = await navigator.gpu?.requestAdapter({ powerPreference: "high-performance" }); if (!adapter || adapter.info?.isFallbackAdapter) throw Error("no WebGPU here")
+    const adapter = await adapterForPage(); pendingAdapter = null; if (!adapter || adapter.info?.isFallbackAdapter) throw Error("no WebGPU here")
     const [device, P] = await Promise.all([adapter.requestDevice(), import(new URL("pixi-ca1defe9cb.js", here))])
     device.lost.then(() => { // another one is asked for, three times in a visit; until it is there the plain pictures stand
       card = null; for (const it of layers) { it.lost = true; it.canvas.style.visibility = "hidden" }
@@ -237,7 +240,7 @@ return vec4f(c+t*(1.-c*.7),1.);}`
   const soon = (e, f) => {
     let w; const look = () => {
       if (calm.matches || w) return
-      w = new IntersectionObserver((v) => { if (!v.some((q) => q.isIntersecting)) return; w.disconnect(); first().then(f).catch((err) => console.warn("still pictures:", err.message)) }, { rootMargin: "100%" }); w.observe(e)
+      w = new IntersectionObserver((v) => { if (!v.some((q) => q.isIntersecting)) return; w.disconnect(); if (!card) adapterForPage(); first().then(f).catch((err) => console.warn("still pictures:", err.message)) }, { rootMargin: "100%" }); w.observe(e)
     }
     look(); calm.addEventListener("change", look)
   }

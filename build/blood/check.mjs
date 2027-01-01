@@ -14,6 +14,8 @@ const ends=[.06,1.7,.6,1.5,.6,.4,.6,1.5,.6,.4,.6,1.5,.6,.4,.6].map(x=>end+=x)
 for (const y of [...ends,...Array.from({length:13001},(_,i)=>i/1000)]){
  const ix=ends.findIndex(x=>y<=x)
  assert.equal(w.segment(y),ix<0?14:ix)
+ assert.equal(w.part(y,1,3),clamp((y-1)/2,0,1))
+ assert.equal(w.mix(26,90,y),26+64*y)
  const t=clamp(y,0,1)
  assert.equal(w.soft(t),t*t*(3-2*t))
  assert.ok(Math.abs(w.rush(t)-(t<.5?4*t**3:1-(2-2*t)**3/2))<1e-14)
@@ -30,7 +32,7 @@ for(const first of [0,1])for(let cool=5;cool<=30;cool+=5){
  }
  assert.equal(w.start(5,1000,first,cool),time)
 }
-for(const h of [140,175,200,210])for(const up of [0,1]){
+for(let h=120;h<=205;h++)for(const up of [0,1]){
  assert.equal(w.headroom(h,up),Math.round(225-((up?85:45)+.52*h)))
 }
 for(const size of [100,500,1200])for(const x of [-2000,-1,0,99]){

@@ -7,9 +7,9 @@ const [W, H] = size.split('x').map(Number), phone = Math.min(W, H) < 500, PLANT 
 const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.json': 'application/json' }
 const PLANTS = { dead: t => t.replaceAll('return vec4f(c+add*(1.-c),1.);', 'return vec4f(0.,0.,0.,1.);'), noback: t => t.replace('if (++falls < 4)', 'if (++falls < 0)'), run: t => t.replace('if (!s || !seen || ', 'if (!s || ').replace('if (!live || calm.matches', 'if (calm.matches'), gl: () => fs.readFileSync(path.join(OLD, 'assets/air.js'), 'utf8') }
 const serve = (root, plant) => new Promise(go => { const s = http.createServer((q, r) => { let f = path.join(root, decodeURIComponent(new URL(q.url, 'http://x').pathname)); if (f.endsWith('/')) f += 'index.html'; if (!fs.existsSync(f)) { r.writeHead(404); return r.end() }
-  let b = fs.readFileSync(f); if (plant && f.endsWith('assets/air.js')) { const t = plant(String(b)); if (t === String(b)) throw Error('the fault could not be planted'); b = t } r.writeHead(200, { 'content-type': TYPE[path.extname(f)] || 'application/octet-stream' }); r.end(b) }).listen(0, () => go(s)) })
+  let b = fs.readFileSync(f); if (plant && f.endsWith('assets/air.js')) { const t = plant(String(b)); if (t === String(b)) throw Error('the fault could not be planted'); b = t } r.writeHead(200, { 'content-type': TYPE[path.extname(f)] || 'application/octet-stream' }); r.end(b) }).listen(0, '127.0.0.1', () => go(s)) })
 const args = ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-webgpu', '--headless=new'], browser = await pw[ENGINE].launch(ENGINE === 'chromium' ? { args } : {})
-const S = { old: await serve(OLD), new: await serve(NEW, PLANTS[PLANT]) }, tool = await (await browser.newContext()).newPage(); await tool.goto(`http://localhost:${S.old.address().port}/favicon.svg`).catch(() => {}); await tool.goto('about:blank')
+const S = { old: await serve(OLD), new: await serve(NEW, PLANTS[PLANT]) }, tool = await (await browser.newContext()).newPage(); await tool.goto(`http://127.0.0.1:${S.old.address().port}/favicon.svg`).catch(() => {}); await tool.goto('about:blank')
 if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true })
 // what every page gets before its own scripts: a clock of ours, and counters
 const eyes = () => {
@@ -31,7 +31,7 @@ const LEN = { dolly: 1.7, door: 1.5, turn: .4 }, ways = ['dolly', 'door', 'turn'
 async function open(side, { init, where = '', ...more } = {}) {
   const c = await browser.newContext({ viewport: { width: W, height: H }, hasTouch: phone, deviceScaleFactor: DPR, ...more }), p = await c.newPage(), v = { c, p, side, errors: [], files: [], said: [] }
   p.on('pageerror', e => v.errors.push(String(e).slice(0, 180))); p.on('console', m => { if (m.type() === 'error') v.errors.push(m.text().slice(0, 200)); if (m.type() === 'warning') v.said.push(m.text().slice(0, 160)) }); p.on('request', q => v.files.push(q.url())); await p.addInitScript(eyes); if (init) await p.addInitScript(init)
-  await p.goto(`http://localhost:${S[side].address().port}/${where}`, { waitUntil: 'load' }); if (side === 'new' && PLANT === 'hide') await p.addStyleTag({ content: '.air{display:none!important}' }); await p.waitForTimeout(1500)
+  await p.goto(`http://127.0.0.1:${S[side].address().port}/${where}`, { waitUntil: 'load' }); if (side === 'new' && PLANT === 'hide') await p.addStyleTag({ content: '.air{display:none!important}' }); await p.waitForTimeout(1500)
   v.room = async i => { await p.evaluate(at => { __free(); const w = document.querySelector('.walk'); scrollTo({ top: w.offsetTop + at * w.querySelector('.stage').clientHeight, behavior: 'instant' }) }, top(i)); await p.waitForTimeout(900) }
   v.to = async s => { await p.evaluate(s => { __free(); document.querySelector(s).scrollIntoView({ block: 'center', behavior: 'instant' }) }, s); await p.waitForTimeout(1500) }
   v.hold = async (t, n = 60) => p.evaluate(([t, n]) => __run(t, n), [t, n]); v.free = () => p.evaluate(() => __free())

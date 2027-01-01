@@ -5,5 +5,5 @@ Package {
  deps: []
  caps: []
  test_caps: []
- ffi: Ffi { symbols: ["*"] }
+ ffi: Ffi { symbols: ["clamp", "mix", "part", "soft", "rush", "span", "segment", "advance", "duration", "start", "seat", "headroom", "pan", "zoom"] }
 }
