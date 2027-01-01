@@ -1,0 +1,15 @@
+{
+  "source": "thanakijwanavit/levara-sauna-site@383b4a476f741523dca753068aa18344eb0cf4e1",
+  "pages": ["index.html","index-th.html","docs.html","docs-th.html"],
+  "languages": ["en","th"],
+  "sizes": [[390,844],[1440,900]],
+  "scene": "Original PixiJS 8.24.0 WebGPU overlays on eight responsive stills, no 3D model",
+  "camera": ["dolly","door","turn","door","turn","door","turn"],
+  "motion": ["pool ripples","foliage","heat","steam","pointer parallax","door and turn transitions"],
+  "autoplay": "Pool and foliage animate on load. Respect reduced motion and unavailable GPU. Keep scroll and Next user-driven.",
+  "texts": ["localized captions and Next labels","temperature 26/26/55/60/90/90/26/26","bench and standing clearance","planner times and descriptions"],
+  "controls": ["Next and replay","left/right arrows","scroll and touch cancellation","pour and repeat","room selection","height 120–205","upper bench","arrival time 960–1290","first visit","cooldown 5–30","five stops","play and stop","drawing fit, zoom, pan and close","appearance"],
+  "links": ["language switch","plan","drawing deep links","documents","legacy hash redirects"],
+  "accessibility": ["pressed state","live labels","Enter and Space","dialog keyboard and focus return","reduced motion"],
+  "state": ["resize and restored scroll","appearance preference","device loss and return","cold, warm and offline parity"]
+}
