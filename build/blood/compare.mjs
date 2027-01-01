@@ -25,7 +25,7 @@ await once(server,'listening')
 try{
  const roots=['original','candidate'].map(s=>'http://127.0.0.1:'+server.address().port+'/'+s+'/')
  await mkdir('evidence',{recursive:true})
- for(const [file,...args] of [['build/blood/motion.mjs'],[kit+'/bloodport','compare'],['build/blood/journey.mjs']]){
+ for(const [file,...args] of [['build/blood/paint.mjs'],['build/blood/motion.mjs'],[kit+'/bloodport','compare'],['build/blood/journey.mjs']]){
   const job=spawn(process.execPath,[file,...args,...roots],{stdio:'inherit',env:{...process.env,PLAYWRIGHT_AT:kit+'/package.json'}})
   const [status]=await once(job,'exit')
   if(status!==0)process.exitCode=1

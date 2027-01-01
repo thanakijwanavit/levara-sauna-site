@@ -10,6 +10,8 @@ assert.ok(runtime.includes('WebAssembly.Instance'))
 const [original,out]=process.argv.slice(2)
 assert.ok(original&&out,'node build/blood/stage.mjs ORIGINAL_DIR NEW_EMPTY_PATH')
 await mkdir(out)
+// Remove the render-blocking CSS round trip on the two walk pages.
+const css=(await readFile('assets/site.css','utf8')).replaceAll('url(fonts/','url(assets/fonts/')
 const origin='https://levara-sauna.tenxor.sh/'
 const files=/\b((?:data-src|src|href)=")((?:(?:drawings|floor-plans|calculations|specifications|schedules)\/[^"]+|[\w-]+\.md))"/g
 const loader='<script defer src="assets/sauna.js"></script>\n'
@@ -17,7 +19,8 @@ for(const name of ['index.html','index-th.html','docs.html','docs-th.html']){
  const html=await readFile(name,'utf8')
  assert.equal(html.split(loader).length,2)
  assert.equal(html.replace(loader,''),await readFile(join(original,name),'utf8'),name+' differs from frozen text or layout')
- const page=html.replace(loader,'').replace(files,(_,attr,path)=>attr+origin+path+'"')
+ let page=html.replace(loader,'').replace(files,(_,attr,path)=>attr+origin+path+'"')
+ if(name.startsWith('index'))page=page.replace('<link rel="stylesheet" href="assets/site.css">',()=>'<style>'+css+'</style>')
  assert.equal(page.replace(files,'FAIL'),page)
  await writeFile(join(out,name),page)
 }
@@ -46,3 +49,13 @@ async function assets(dir){
 await assets('assets')
 
 console.log('Four pages, original content, runtime assets only',out)
+
+// The compiler can rename the host variables, but must preserve every WGSL
+// string, including the common prefix and each of the two fragment programs.
+const air=await readFile(join(original,'assets/air.js'),'utf8')
+const built=await readFile(join(out,'assets/air.js'),'utf8')
+const strings=s=>Array.from(s.matchAll(/`([^`]*)`/g),m=>m[1]).filter(v=>/^(struct U|@fragment fn fs|@group\(0\) @binding\(4\))/.test(v))
+const expected=strings(air)
+assert.equal(expected.length,3)
+assert.deepEqual(strings(built),expected)
+console.log('All three original WGSL strings identical')
