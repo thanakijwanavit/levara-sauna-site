@@ -54,9 +54,11 @@ float puff=smoothstep(.24,.78,fb(a*vec2(2.7,2.2)+k*1.5+vec2(0.,T*.42)));
 vec3 st=(mix(s0,s1,h)*(.12+1.05*puff)+soft*.14)*rise*near*M*(1.-.75*smoothstep(.5,.78,u.y));st/=1.+st*.85;
 o=vec4(c+st*(1.-c*.7),1.);}`
 
+  // No graphics chip: a program paints each picture, far too slowly, and Blood Browser stops it halfway (half of the pool was black). The plain pictures stay there too.
+  const byHand = (gl) => { const i = gl.getExtension("WEBGL_debug_renderer_info"); return /software|swiftshader|llvmpipe|basic render/i.test(gl.getParameter(i ? i.UNMASKED_RENDERER_WEBGL : gl.RENDERER)) }
   function make(canvas, fs, names) {
     const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, depth: false, powerPreference: "high-performance" })
-    if (!gl) return null
+    if (!gl || byHand(gl)) return null
     const prog = gl.createProgram()
     for (const [k, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, fs]]) {
       const h = gl.createShader(k); gl.shaderSource(h, s); gl.compileShader(h)
