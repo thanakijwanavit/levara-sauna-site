@@ -42,6 +42,7 @@ On a phone: own tall pictures (the infrared room shows its corner with a panel, 
 - **Words** wait until the picture stands, then come in 220 ms.
 - **Heat** is felt from 60 degrees on: the air shimmers, the edges of the picture warm up, steam moves over the stones.
 - **Depth**: near things move against far things, with the pointer, with a finger, and slowly by themselves. The wall with the door stands still, so the door fits its frame. The move stops as soon as the walk goes on.
+- **Without a graphics card**, or when it goes away in the middle of a visit, the finished picture stands at once; the layer comes back by itself. Nobody sees a black or empty stage.
 - With reduced motion the eight pictures change without any of this.
 
 ## Never
